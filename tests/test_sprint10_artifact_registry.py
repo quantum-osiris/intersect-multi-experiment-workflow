@@ -13,6 +13,7 @@ from intersect_workflow import (
     TierkreisRuntimeAdapter,
     TierkreisWorkerKind,
     WorkflowArtifactRegistry,
+    verify_artifact,
     verify_artifact_hash,
 )
 
@@ -167,6 +168,37 @@ class TestSprint10ArtifactRegistry(unittest.TestCase):
             )
         with self.assertRaises(KeyError):
             reg.get_bytes("nonexistent_id")
+
+    def test_ac_c1_c2_c3_registration_duplicate_detection_and_tamper_detection(self) -> None:
+        registry = WorkflowArtifactRegistry()
+        payload = {"counts": {"000": 1024, "111": 1024}}
+
+        rec = registry.register_artifact(
+            artifact_id="ghz_counts",
+            content=payload,
+            producing_node="quantinuum_worker",
+            wave_id=2,
+        )
+        # AC-C1
+        self.assertTrue(registry.contains("ghz_counts"))
+        self.assertEqual(rec.producing_node, "quantinuum_worker")
+        self.assertEqual(rec.wave_id, 2)
+        self.assertTrue(rec.timestamp)
+
+        # AC-C2: Duplicate registration does not create duplicate records
+        registry.register_artifact(
+            artifact_id="ghz_counts",
+            content=payload,
+            producing_node="quantinuum_worker",
+            wave_id=2,
+        )
+        self.assertEqual(registry.artifact_count(), 1)
+        self.assertEqual(len(rec.versions), 1)
+
+        # AC-C3: Tampering invalidates verification
+        self.assertTrue(registry.verify_artifact("ghz_counts"))
+        self.assertFalse(verify_artifact(rec, {"counts": {"000": 999, "111": 1049}}))
+        self.assertFalse(registry.verify_artifact("ghz_counts", {"tampered": True}))
 
 
 if __name__ == "__main__":

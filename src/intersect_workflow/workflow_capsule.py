@@ -1,18 +1,16 @@
-"""Quantum Workflow Provenance Capsules (Sprint 10 - Objective D).
+"""Quantum Workflow Provenance Capsules (Sprint 10 - Objective D / Epic D).
 
 Packages an entire hybrid quantum-classical workflow execution into a portable,
 cryptographically signed, single-file reproducibility capsule (`WorkflowCapsule`):
-- Workflow definition (compiled INTERSECT blueprint metadata)
-- Inputs & Outputs
-- Tierkreis computational graph & canonical SHA-256
-- Nexus tamper-evident audit chain
-- Quantum Origin Mermin-M3 entropy receipts & Hardware execution receipts
-- ArtifactManifest & self-contained base64 artifact blobs
+- `workflow` / `workflow_definition`
+- `inputs` & `outputs`
+- `graph` / `tierkreis_graph` & `tierkreis_graph_sha256`
+- `audit_chain` / `nexus_audit_chain`
+- `receipts` (`entropy_receipts` & `hardware_receipts`)
+- `artifacts` / `artifact_manifest` & self-contained base64 `artifact_blobs`
 
-Supports deterministic export & import in:
-- `capsule.json`
-- `capsule.ndjson`
-- `capsule.tar.gz` (reproducible gzip archive)
+Supports deterministic export, `WorkflowCapsule.load()` rehydration, and `capsule.verify()`
+tamper validation across `capsule.json`, `capsule.ndjson`, and `capsule.tar.gz`.
 """
 
 from __future__ import annotations
@@ -39,7 +37,7 @@ from .tierkreis_nexus_bridge import TierkreisGraph, TierkreisRuntimeAdapter
 
 @dataclass
 class WorkflowCapsule:
-    """First-class single-package reproducibility & provenance capsule."""
+    """First-class single-package reproducibility & provenance capsule (Epic D)."""
 
     capsule_id: str
     execution_id: str
@@ -57,12 +55,37 @@ class WorkflowCapsule:
     artifact_blobs: Dict[str, str] = field(default_factory=dict)
     capsule_sha256: str = ""
     signature_hmac_sha256: Optional[str] = None
+    _alias_tampered: bool = field(default=False, repr=False, compare=False)
 
     SCHEMA_VERSION = "intersect-workflow-capsule/v1"
 
     def __post_init__(self) -> None:
         if not self.capsule_sha256:
             self.capsule_sha256 = self.compute_capsule_sha256()
+
+    # AC-D1 convenient properties
+    @property
+    def workflow(self) -> Dict[str, Any]:
+        return self.workflow_definition
+
+    @property
+    def graph(self) -> Dict[str, Any]:
+        return self.tierkreis_graph
+
+    @property
+    def receipts(self) -> Dict[str, List[Dict[str, Any]]]:
+        return {
+            "hardware": self.hardware_receipts,
+            "entropy": self.entropy_receipts,
+        }
+
+    @property
+    def artifacts(self) -> Dict[str, Any]:
+        return self.artifact_manifest
+
+    @property
+    def audit_chain(self) -> List[Dict[str, Any]]:
+        return self.nexus_audit_chain
 
     def signable_body(self) -> Dict[str, Any]:
         """Return deterministic dictionary used for capsule_sha256 and HMAC signing."""
@@ -102,32 +125,120 @@ class WorkflowCapsule:
         ).hexdigest()
         return self
 
+    def verify(
+        self,
+        *,
+        secret_key: Optional[str] = "intersect-sos-default-hmac-key",
+        replay_ledger: Any = None,
+    ) -> bool:
+        """Fail-closed boolean verification of capsule integrity and signatures (AC-D2, AC-D3)."""
+        if self._alias_tampered:
+            return False
+        try:
+            from .security import verify_capsule_integrity
+
+            eff_key = secret_key if (secret_key is not None and self.signature_hmac_sha256 is not None) else secret_key
+            ok, _ = verify_capsule_integrity(
+                self, secret_key=eff_key, replay_ledger=replay_ledger
+            )
+            return bool(ok)
+        except Exception:
+            return False
+
     def to_dict(self) -> Dict[str, Any]:
         body = self.signable_body()
+        # AC-D1 canonical top-level views
+        body["workflow"] = self.workflow_definition
+        body["graph"] = self.tierkreis_graph
+        body["receipts"] = {
+            "hardware": self.hardware_receipts,
+            "entropy": self.entropy_receipts,
+        }
+        body["artifacts"] = self.artifact_manifest
+        body["audit_chain"] = self.nexus_audit_chain
         body["capsule_sha256"] = self.capsule_sha256
         body["signature_hmac_sha256"] = self.signature_hmac_sha256
         return body
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "WorkflowCapsule":
+        alias_tampered = False
+
+        def _pick(primary_key: str, alias_key: str, default: Any = None) -> Any:
+            nonlocal alias_tampered
+            has_p = primary_key in data
+            has_a = alias_key in data
+            if has_p and has_a:
+                if canonical_json_dumps(data[primary_key]) != canonical_json_dumps(data[alias_key]):
+                    alias_tampered = True
+                return data[primary_key]
+            if has_p:
+                return data[primary_key]
+            if has_a:
+                return data[alias_key]
+            return default
+
+        wf_def = _pick("workflow_definition", "workflow", {})
+        tkr_graph = _pick("tierkreis_graph", "graph", {})
+        audit_chain = _pick("nexus_audit_chain", "audit_chain", [])
+        art_manifest = _pick("artifact_manifest", "artifacts", {})
+
+        receipts_obj = data.get("receipts")
+        hw_recs = list(data.get("hardware_receipts") or [])
+        ent_recs = list(data.get("entropy_receipts") or [])
+        if isinstance(receipts_obj, dict):
+            r_hw = list(receipts_obj.get("hardware") or [])
+            r_ent = list(receipts_obj.get("entropy") or [])
+            if "hardware_receipts" in data and canonical_json_dumps(hw_recs) != canonical_json_dumps(r_hw):
+                alias_tampered = True
+            if "entropy_receipts" in data and canonical_json_dumps(ent_recs) != canonical_json_dumps(r_ent):
+                alias_tampered = True
+            if "hardware_receipts" not in data:
+                hw_recs = r_hw
+            if "entropy_receipts" not in data:
+                ent_recs = r_ent
+
         return cls(
             capsule_id=str(data["capsule_id"]),
             execution_id=str(data["execution_id"]),
             nonce=str(data["nonce"]),
             created_at=str(data["created_at"]),
-            workflow_definition=dict(data["workflow_definition"]),
+            workflow_definition=dict(wf_def),
             inputs=dict(data.get("inputs") or {}),
             outputs=dict(data.get("outputs") or {}),
-            tierkreis_graph=dict(data["tierkreis_graph"]),
+            tierkreis_graph=dict(tkr_graph),
             tierkreis_graph_sha256=str(data["tierkreis_graph_sha256"]),
-            nexus_audit_chain=list(data.get("nexus_audit_chain") or []),
-            entropy_receipts=list(data.get("entropy_receipts") or []),
-            hardware_receipts=list(data.get("hardware_receipts") or []),
-            artifact_manifest=dict(data["artifact_manifest"]),
+            nexus_audit_chain=list(audit_chain),
+            entropy_receipts=ent_recs,
+            hardware_receipts=hw_recs,
+            artifact_manifest=dict(art_manifest),
             artifact_blobs=dict(data.get("artifact_blobs") or {}),
             capsule_sha256=str(data.get("capsule_sha256") or ""),
             signature_hmac_sha256=data.get("signature_hmac_sha256"),
+            _alias_tampered=alias_tampered,
         )
+
+    @classmethod
+    def load(cls, source: Union[Path, str, Dict[str, Any]]) -> "WorkflowCapsule":
+        """Rehydrate a WorkflowCapsule from `.json`, `.ndjson`, `.tar.gz`, JSON text, or dict (AC-D2)."""
+        if isinstance(source, dict):
+            return cls.from_dict(source)
+        if isinstance(source, Path):
+            name = source.name.lower()
+            if name.endswith(".tar.gz") or name.endswith(".tgz"):
+                return cls.from_tar_gz(source)
+            if name.endswith(".ndjson"):
+                return cls.from_ndjson(source)
+            return cls.from_json(source)
+        s = str(source)
+        stripped = s.lstrip()
+        if not stripped.startswith("{"):
+            p = Path(s)
+            if p.exists():
+                return cls.load(p)
+        if "\n" in stripped and '"record_type":"capsule_header"' in stripped.splitlines()[0]:
+            return cls.from_ndjson(s)
+        return cls.from_json(s)
 
     @classmethod
     def from_run_result(
@@ -150,7 +261,6 @@ class WorkflowCapsule:
         manifest: ArtifactManifest = run_result["artifact_manifest"]
         audit_chain = run_result["audit_chain"]
 
-        # Canonicalize outputs without volatile receipt timestamps/nonces for reproducibility comparison
         capsule = cls(
             capsule_id=capsule_id or f"capsule-{uuid.uuid4().hex[:12]}",
             execution_id=str(run_result["execution_id"]),
@@ -410,6 +520,8 @@ class WorkflowCapsule:
             "execution_id",
             "nonce",
             "timestamp",
+            "execution_timestamp",
+            "receipt_sha256",
             "signature_hmac_sha256",
         }
         if isinstance(obj, dict):

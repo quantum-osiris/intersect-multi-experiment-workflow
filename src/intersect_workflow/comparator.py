@@ -48,14 +48,19 @@ class ExperimentArm:
     def metric_value(self, metric_name: str) -> float:
         aliases = {
             "fidelity": self.fidelity,
+            "depth": float(self.circuit_depth),
             "circuit_depth": float(self.circuit_depth),
             "2q_gate_count": float(self.two_qubit_gate_count),
+            "2Q gate count": float(self.two_qubit_gate_count),
             "two_qubit_gate_count": float(self.two_qubit_gate_count),
+            "runtime": self.estimated_runtime_sec,
             "estimated_runtime": self.estimated_runtime_sec,
             "estimated_runtime_sec": self.estimated_runtime_sec,
             "swap_overhead": self.swap_overhead_pct,
             "swap_overhead_pct": self.swap_overhead_pct,
+            "entropy": self.entropy_rate,
             "entropy_rate": self.entropy_rate,
+            "cost": self.cost_estimate,
             "cost_estimate": self.cost_estimate,
             "cost_estimate_usd": self.cost_estimate,
         }
@@ -158,6 +163,26 @@ DEFAULT_COMPARATOR_METRICS: List[ComparatorMetric] = [
 ]
 
 
+class ComparisonResult(dict):
+    """Dual attribute-and-dict result object satisfying Objective E & Epic E (AC-E2, AC-E3)."""
+
+    @property
+    def winner(self) -> str:
+        return str(self["winner"])
+
+    @property
+    def scores(self) -> Dict[str, float]:
+        return dict(self["scores"])
+
+    @property
+    def metrics(self) -> Dict[str, Any]:
+        return dict(self["metrics"])
+
+    @property
+    def evidence(self) -> Dict[str, Any]:
+        return dict(self["evidence"])
+
+
 class ExperimentComparator:
     """Multi-criteria comparator producing auditable winner, per-metric scores, and evidence."""
 
@@ -246,12 +271,14 @@ class ExperimentComparator:
         }
         evidence_body["comparison_sha256"] = canonical_sha256_hex(evidence_body)
 
-        return {
-            "winner": overall_winner,
-            "scores": {
-                resolved_a.name: weighted_a,
-                resolved_b.name: weighted_b,
-            },
-            "metrics": metrics_report,
-            "evidence": evidence_body,
-        }
+        return ComparisonResult(
+            {
+                "winner": overall_winner,
+                "scores": {
+                    resolved_a.name: weighted_a,
+                    resolved_b.name: weighted_b,
+                },
+                "metrics": metrics_report,
+                "evidence": evidence_body,
+            }
+        )

@@ -1,8 +1,14 @@
-"""Quantum Hardware Execution Contracts & Auditable Execution Receipts (Sprint 10 - Objective A).
+"""Quantum Hardware Execution Contracts & Auditable Execution Receipts (Sprint 10 - Epic A).
 
-Provides governed, fail-closed hardware execution contracts and canonical execution receipts
-for Quantinuum (QCCD ion-trap / Helios / H2 / Selene) and IBM Quantum (Heron r2 Heavy-Hex /
-ibm_fez / ibm_marrakesh / Qiskit Aer) targets.
+Provides governed, fail-closed hardware targets, execution contracts, and canonical
+execution receipts for Quantinuum (QCCD ion-trap / Helios / H2 / Selene) and
+IBM Quantum (Heron r2 Heavy-Hex / ibm_fez / ibm_marrakesh / Qiskit Aer) targets:
+- QuantumHardwareTarget (AC-A1): `provider`, `backend_id`, `native_gateset`,
+  `topology_type`, `supports_dynamic_circuits`, `max_shots`, and `validate() -> bool`.
+- HardwareExecutionReceipt / QuantumExecutionReceipt (AC-A2, AC-A3):
+  `execution_id`, `backend_id`, `provider`, `shots`, `execution_timestamp`,
+  `result_sha256`, `verify_integrity() -> bool`, and deterministic `sha256()`.
+- HardwareExecutionContract: Full submission gate validating circuits and issuing signed receipts.
 """
 
 from __future__ import annotations
@@ -13,7 +19,7 @@ import json
 import uuid
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Union
 
 from .contracts import ContractViolationError
 from .models import utc_now
@@ -34,6 +40,12 @@ def canonical_sha256_hex(obj: Any) -> str:
     return hashlib.sha256(canonical_json_dumps(obj).encode("utf-8")).hexdigest()
 
 
+def _is_valid_sha256_hex(value: Any) -> bool:
+    if not isinstance(value, str) or len(value) != 64:
+        return False
+    return all(ch in "0123456789abcdefABCDEF" for ch in value)
+
+
 class QuantumProvider(str, Enum):
     """Supported quantum execution providers."""
 
@@ -51,31 +63,136 @@ class QuantumTopologyKind(str, Enum):
 
 
 @dataclass
+class QuantumHardwareTarget:
+    """Quantum target specification satisfying Sprint 10 Epic A (AC-A1)."""
+
+    provider: str
+    backend_id: str
+    native_gateset: List[str]
+    topology_type: str
+    supports_dynamic_circuits: bool
+    max_shots: int
+    max_qubits: int = 156
+    two_qubit_error_rate: float = 0.001
+    evidence_class: str = "SIMULATED"
+
+    VALID_TOPOLOGIES = frozenset(
+        {
+            QuantumTopologyKind.QCCD_ALL_TO_ALL.value,
+            QuantumTopologyKind.HEAVY_HEX.value,
+            QuantumTopologyKind.FULL_EMULATION.value,
+            "ALL_TO_ALL",
+            "GRID",
+            "LINEAR",
+        }
+    )
+
+    def validate(self) -> bool:
+        """Return True iff all target contract attributes satisfy hardware invariants (AC-A1)."""
+        try:
+            if not isinstance(self.provider, str) or not self.provider.strip():
+                return False
+            if not isinstance(self.backend_id, str) or not self.backend_id.strip():
+                return False
+            if not isinstance(self.native_gateset, (list, tuple)) or len(self.native_gateset) == 0:
+                return False
+            if any(not isinstance(g, str) or not g.strip() for g in self.native_gateset):
+                return False
+            if not isinstance(self.topology_type, str) or self.topology_type not in self.VALID_TOPOLOGIES:
+                return False
+            if not isinstance(self.supports_dynamic_circuits, bool):
+                return False
+            if isinstance(self.max_shots, bool) or not isinstance(self.max_shots, int) or self.max_shots <= 0:
+                return False
+            if isinstance(self.max_qubits, bool) or not isinstance(self.max_qubits, int) or self.max_qubits <= 0:
+                return False
+            if not (0.0 <= float(self.two_qubit_error_rate) <= 1.0):
+                return False
+            if self.evidence_class not in ("SIMULATED", "HARDWARE"):
+                return False
+            return True
+        except Exception:
+            return False
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "provider": self.provider,
+            "backend_id": self.backend_id,
+            "native_gateset": list(self.native_gateset),
+            "topology_type": self.topology_type,
+            "supports_dynamic_circuits": self.supports_dynamic_circuits,
+            "max_shots": self.max_shots,
+            "max_qubits": self.max_qubits,
+            "two_qubit_error_rate": self.two_qubit_error_rate,
+            "evidence_class": self.evidence_class,
+        }
+
+    @classmethod
+    def quantinuum(
+        cls,
+        backend_id: str = "quantinuum_helios_selene",
+        max_shots: int = 100_000,
+        max_qubits: int = 98,
+    ) -> "QuantumHardwareTarget":
+        return cls(
+            provider=QuantumProvider.QUANTINUUM.value,
+            backend_id=backend_id,
+            native_gateset=["RZ", "PhasedX", "ZZPhase", "ZZMax", "Measure", "Reset"],
+            topology_type=QuantumTopologyKind.QCCD_ALL_TO_ALL.value,
+            supports_dynamic_circuits=True,
+            max_shots=max_shots,
+            max_qubits=max_qubits,
+            two_qubit_error_rate=0.00079,
+        )
+
+    @classmethod
+    def ibm(
+        cls,
+        backend_id: str = "ibm_fez",
+        max_shots: int = 200_000,
+        max_qubits: int = 156,
+    ) -> "QuantumHardwareTarget":
+        return cls(
+            provider=QuantumProvider.IBM_QUANTUM.value,
+            backend_id=backend_id,
+            native_gateset=["rz", "sx", "x", "cz", "measure", "reset"],
+            topology_type=QuantumTopologyKind.HEAVY_HEX.value,
+            supports_dynamic_circuits=True,
+            max_shots=max_shots,
+            max_qubits=max_qubits,
+            two_qubit_error_rate=0.0028,
+        )
+
+
+@dataclass
 class QuantumExecutionReceipt:
-    """Auditable hardware or emulator execution receipt (Objective A schema)."""
+    """Auditable hardware or emulator execution receipt (Objective A & AC-A2 / AC-A3)."""
 
     backend_id: str
     provider: str
-    native_gateset: str
-    queue_duration_sec: float
-    execution_duration_sec: float
-    calibration_sha256: str
     shots: int
     result_sha256: str
-    receipt_id: str = field(default_factory=lambda: f"qrec-{uuid.uuid4().hex[:12]}")
+    native_gateset: str = "generic"
+    queue_duration_sec: float = 0.0
+    execution_duration_sec: float = 0.0
+    calibration_sha256: str = "0" * 64
     execution_id: str = field(default_factory=lambda: f"qexec-{uuid.uuid4().hex[:12]}")
-    nonce: str = field(default_factory=lambda: uuid.uuid4().hex)
+    execution_timestamp: str = field(default_factory=lambda: utc_now().isoformat())
+    receipt_id: str = ""
+    nonce: str = ""
     evidence_class: str = "SIMULATED"
     provider_job_id: Optional[str] = None
-    timestamp: str = field(default_factory=lambda: utc_now().isoformat())
+    receipt_sha256: str = ""
     signature_hmac_sha256: Optional[str] = None
 
     def __post_init__(self) -> None:
-        if self.shots <= 0:
+        if isinstance(self.shots, bool) or int(self.shots) <= 0:
             raise ContractViolationError("QuantumExecutionReceipt.shots must be > 0")
         if self.queue_duration_sec < 0.0 or self.execution_duration_sec < 0.0:
             raise ContractViolationError("Receipt durations must be non-negative")
-        if len(self.calibration_sha256) != 64 or len(self.result_sha256) != 64:
+        if not _is_valid_sha256_hex(self.calibration_sha256) or not _is_valid_sha256_hex(
+            self.result_sha256
+        ):
             raise ContractViolationError(
                 "calibration_sha256 and result_sha256 must be 64-char SHA-256 hex digests"
             )
@@ -88,62 +205,137 @@ class QuantumExecutionReceipt:
                 "HARDWARE QuantumExecutionReceipt requires a non-empty provider_job_id"
             )
 
-    def signable_body(self) -> Dict[str, Any]:
-        """Return canonical signable dictionary (excluding signature_hmac_sha256)."""
+        det_seed = f"{self.execution_id}:{self.backend_id}:{self.execution_timestamp}:{self.result_sha256}"
+        if not self.receipt_id:
+            self.receipt_id = "qrec-" + hashlib.sha256(det_seed.encode("utf-8")).hexdigest()[:12]
+        if not self.nonce:
+            self.nonce = hashlib.sha256((det_seed + ":nonce").encode("utf-8")).hexdigest()[:32]
+        if not self.receipt_sha256:
+            self.receipt_sha256 = self.sha256()
+
+    @property
+    def timestamp(self) -> str:
+        """Alias for execution_timestamp."""
+        return self.execution_timestamp
+
+    @timestamp.setter
+    def timestamp(self, value: str) -> None:
+        self.execution_timestamp = value
+
+    def deterministic_core(self) -> Dict[str, Any]:
+        """Core receipt attributes used for deterministic hashing (AC-A3)."""
         return {
-            "receipt_id": self.receipt_id,
             "execution_id": self.execution_id,
-            "nonce": self.nonce,
             "backend_id": self.backend_id,
             "provider": self.provider,
             "native_gateset": self.native_gateset,
             "queue_duration_sec": round(float(self.queue_duration_sec), 6),
             "execution_duration_sec": round(float(self.execution_duration_sec), 6),
-            "calibration_sha256": self.calibration_sha256,
+            "calibration_sha256": self.calibration_sha256.lower(),
             "shots": int(self.shots),
-            "result_sha256": self.result_sha256,
+            "execution_timestamp": self.execution_timestamp,
+            "result_sha256": self.result_sha256.lower(),
             "evidence_class": self.evidence_class,
             "provider_job_id": self.provider_job_id,
-            "timestamp": self.timestamp,
         }
 
-    def to_dict(self) -> Dict[str, Any]:
-        body = self.signable_body()
-        body["signature_hmac_sha256"] = self.signature_hmac_sha256
+    def signable_body(self) -> Dict[str, Any]:
+        """Return canonical signable dictionary (excluding signature_hmac_sha256)."""
+        body = self.deterministic_core()
+        body["receipt_id"] = self.receipt_id
+        body["nonce"] = self.nonce
+        body["timestamp"] = self.execution_timestamp
         return body
 
-    def to_canonical_json(self) -> str:
-        return canonical_json_dumps(self.to_dict())
-
     def sha256(self) -> str:
-        return canonical_sha256_hex(self.signable_body())
+        """Compute deterministic SHA-256 hex digest of equivalent receipt fields (AC-A3)."""
+        return canonical_sha256_hex(self.deterministic_core())
 
     def sign(self, secret_key: str = "intersect-sos-default-hmac-key") -> "QuantumExecutionReceipt":
+        self.receipt_sha256 = self.sha256()
         payload = canonical_json_dumps(self.signable_body()).encode("utf-8")
         self.signature_hmac_sha256 = hmac.new(
             secret_key.encode("utf-8"), payload, hashlib.sha256
         ).hexdigest()
         return self
 
+    def verify_integrity(
+        self,
+        secret_key: Optional[str] = None,
+    ) -> bool:
+        """Fail-closed integrity verification of fields, hash, and optional signature (AC-A2)."""
+        try:
+            if not self.execution_id or not self.backend_id or not self.provider:
+                return False
+            if not self.execution_timestamp or int(self.shots) <= 0:
+                return False
+            if self.queue_duration_sec < 0.0 or self.execution_duration_sec < 0.0:
+                return False
+            if not _is_valid_sha256_hex(self.result_sha256) or not _is_valid_sha256_hex(
+                self.calibration_sha256
+            ):
+                return False
+            if self.evidence_class == "SIMULATED" and self.provider_job_id is not None:
+                return False
+            if self.evidence_class == "HARDWARE" and not self.provider_job_id:
+                return False
+
+            recomputed = self.sha256()
+            if self.receipt_sha256 and not hmac.compare_digest(recomputed, self.receipt_sha256):
+                return False
+
+            if secret_key is not None:
+                if not self.signature_hmac_sha256:
+                    return False
+                expected_sig = hmac.new(
+                    secret_key.encode("utf-8"),
+                    canonical_json_dumps(self.signable_body()).encode("utf-8"),
+                    hashlib.sha256,
+                ).hexdigest()
+                if not hmac.compare_digest(self.signature_hmac_sha256, expected_sig):
+                    return False
+            return True
+        except Exception:
+            return False
+
+    def to_dict(self) -> Dict[str, Any]:
+        body = self.signable_body()
+        body["receipt_sha256"] = self.receipt_sha256
+        body["signature_hmac_sha256"] = self.signature_hmac_sha256
+        return body
+
+    def to_canonical_json(self) -> str:
+        return canonical_json_dumps(self.to_dict())
+
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "QuantumExecutionReceipt":
+        exec_ts = str(
+            data.get("execution_timestamp")
+            or data.get("timestamp")
+            or utc_now().isoformat()
+        )
         return cls(
-            receipt_id=str(data.get("receipt_id") or f"qrec-{uuid.uuid4().hex[:12]}"),
+            receipt_id=str(data.get("receipt_id") or ""),
             execution_id=str(data.get("execution_id") or f"qexec-{uuid.uuid4().hex[:12]}"),
-            nonce=str(data.get("nonce") or uuid.uuid4().hex),
+            nonce=str(data.get("nonce") or ""),
             backend_id=str(data["backend_id"]),
             provider=str(data["provider"]),
-            native_gateset=str(data["native_gateset"]),
-            queue_duration_sec=float(data["queue_duration_sec"]),
-            execution_duration_sec=float(data["execution_duration_sec"]),
-            calibration_sha256=str(data["calibration_sha256"]),
+            native_gateset=str(data.get("native_gateset", "generic")),
+            queue_duration_sec=float(data.get("queue_duration_sec", 0.0)),
+            execution_duration_sec=float(data.get("execution_duration_sec", 0.0)),
+            calibration_sha256=str(data.get("calibration_sha256", "0" * 64)),
             shots=int(data["shots"]),
+            execution_timestamp=exec_ts,
             result_sha256=str(data["result_sha256"]),
             evidence_class=str(data.get("evidence_class", "SIMULATED")),
             provider_job_id=data.get("provider_job_id"),
-            timestamp=str(data.get("timestamp") or utc_now().isoformat()),
+            receipt_sha256=str(data.get("receipt_sha256") or ""),
             signature_hmac_sha256=data.get("signature_hmac_sha256"),
         )
+
+
+# Explicit AC-A2 class alias
+HardwareExecutionReceipt = QuantumExecutionReceipt
 
 
 @dataclass
@@ -166,6 +358,22 @@ class HardwareExecutionContract:
     @property
     def native_gateset_id(self) -> str:
         return ",".join(self.native_gateset)
+
+    def to_hardware_target(self) -> QuantumHardwareTarget:
+        """Convert this execution contract into a validated QuantumHardwareTarget (AC-A1)."""
+        return QuantumHardwareTarget(
+            provider=self.provider.value,
+            backend_id=self.backend_id,
+            native_gateset=list(self.native_gateset),
+            topology_type=self.topology.value,
+            supports_dynamic_circuits=bool(
+                self.supports_mid_circuit_measurement and self.supports_dynamic_feedforward
+            ),
+            max_shots=self.max_shots,
+            max_qubits=self.max_qubits,
+            two_qubit_error_rate=self.two_qubit_error_rate,
+            evidence_class=self.evidence_class,
+        )
 
     def calibration_sha256(self) -> str:
         snapshot = self.calibration_snapshot or {
@@ -228,7 +436,7 @@ class HardwareExecutionContract:
         *,
         num_qubits: int,
         shots: int,
-        measurement_results: Dict[str, Any],
+        measurement_results: Union[Dict[str, Any], List[Any]],
         queue_duration_sec: float = 0.0,
         execution_duration_sec: float = 0.05,
         gates_used: Optional[Sequence[str]] = None,
@@ -237,10 +445,11 @@ class HardwareExecutionContract:
         evidence_class: Optional[str] = None,
         provider_job_id: Optional[str] = None,
         execution_id: Optional[str] = None,
+        execution_timestamp: Optional[str] = None,
         nonce: Optional[str] = None,
         signing_key: Optional[str] = "intersect-sos-default-hmac-key",
     ) -> QuantumExecutionReceipt:
-        """Validate contract and emit a signed, SHA-256 anchored QuantumExecutionReceipt."""
+        """Validate contract and emit a signed, SHA-256 anchored HardwareExecutionReceipt."""
         eff_evidence = evidence_class or self.evidence_class
         self.validate_submission(
             num_qubits=num_qubits,
@@ -262,7 +471,8 @@ class HardwareExecutionContract:
             shots=shots,
             result_sha256=result_hash,
             execution_id=execution_id or f"qexec-{uuid.uuid4().hex[:12]}",
-            nonce=nonce or uuid.uuid4().hex,
+            execution_timestamp=execution_timestamp or utc_now().isoformat(),
+            nonce=nonce or "",
             evidence_class=eff_evidence,
             provider_job_id=provider_job_id,
         )

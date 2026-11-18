@@ -19,6 +19,8 @@ from intersect_workflow import (
     verify_artifact_hash,
     verify_capsule_integrity,
     verify_receipt_signature,
+    verify_security_object,
+    verify_signature,
 )
 
 
@@ -167,6 +169,80 @@ class TestSprint10SecurityHardening(unittest.TestCase):
         )
         self.assertFalse(ok_cap)
         self.assertIn("capsule_id", err_cap or "")
+
+    def test_ac_h1_h2_h3_h4_boolean_verifiers_and_fail_closed_exceptions(self) -> None:
+        key = "sprint10-enclave-secret"
+        cap = _generate_signed_capsule(key)
+
+        # AC-H3: Nonce enforcement
+        self.assertTrue(all(bool(getattr(cap, f)) for f in ("capsule_id", "execution_id", "nonce")))
+
+        # AC-H1: verify_signature() == False on tampered signature
+        hw_rec = copy.deepcopy(cap.hardware_receipts[0])
+        self.assertTrue(verify_signature(hw_rec, secret_key=key))
+        hw_rec["signature_hmac_sha256"] = "0" * 64
+        self.assertFalse(verify_signature(hw_rec, secret_key=key))
+
+        # AC-H2: validate_execution() == False on duplicate execution_id
+        ledger = ReplayProtectionLedger()
+        self.assertTrue(ledger.validate_execution(cap))
+        self.assertFalse(ledger.validate_execution(cap))
+        self.assertFalse(ledger.validate_execution(cap.execution_id))
+
+        # AC-H4: Fail-closed security verification never returns True on malformed objects
+        self.assertTrue(verify_security_object(cap, secret_key=key))
+        self.assertFalse(verify_security_object(None, secret_key=key))
+        self.assertFalse(verify_security_object({"capsule_id": "bad", "tierkreis_graph_sha256": "x"}))
+        self.assertFalse(verify_security_object(object(), secret_key=key))
+
+    def test_audit_chain_helpers_rbac_strict_and_replay_edge_cases(self) -> None:
+        from intersect_workflow import (
+            AuthorizationError,
+            Permission,
+            Principal,
+            RBACAuthorizer,
+            Role,
+            TamperEvidentAuditChain,
+        )
+
+        key = "sprint10-enclave-secret"
+        cap = _generate_signed_capsule(key)
+
+        chain = TamperEvidentAuditChain.from_dicts(cap.nexus_audit_chain)
+        self.assertEqual(len(chain.to_dicts()), len(cap.nexus_audit_chain))
+        self.assertTrue(chain.verify_receipt_signature(cap.hardware_receipts[0], secret_key=key)[0])
+        self.assertTrue(chain.verify_capsule_integrity(cap, secret_key=key)[0])
+
+        # ReplayProtectionLedger empty / dict validation branches
+        ledger = ReplayProtectionLedger()
+        self.assertFalse(ledger.verify_and_record(nonce="", execution_id="e1")[0])
+        self.assertFalse(ledger.verify_and_record(nonce="n1", execution_id="")[0])
+        self.assertFalse(ledger.verify_and_record(nonce="n1", execution_id="e1", capsule_id="  ")[0])
+        self.assertTrue(
+            ledger.validate_execution({"execution_id": "dict_e1", "nonce": "dict_n1", "capsule_id": "dict_c1"})
+        )
+        self.assertFalse(
+            ledger.validate_execution({"execution_id": "dict_e1", "nonce": "dict_n2", "capsule_id": "dict_c2"})
+        )
+
+        # verify_artifact_hash and verify_capsule_integrity defensive error branches
+        self.assertFalse(verify_artifact_hash("invalid_type", b"x")[0])
+        self.assertFalse(verify_artifact_hash({"sha256": "short"}, b"x")[0])
+        self.assertFalse(verify_capsule_integrity("not_a_capsule")[0])
+
+        # RBAC strict mode denial & role lookup
+        rbac = RBACAuthorizer(enforce_strict=True)
+        with self.assertRaises(AuthorizationError):
+            rbac.authorize(None, Permission.EXECUTE_WORKFLOW)
+        auditor = Principal("u_aud", "Auditor", {Role.AUDITOR}, api_token="tok_aud")
+        rbac.register_principal(auditor)
+        self.assertEqual(rbac.authorize("tok_aud", Permission.READ_AUDIT).principal_id, "u_aud")
+        with self.assertRaises(AuthorizationError):
+            rbac.authorize("tok_aud", Permission.EXECUTE_WORKFLOW)
+        self.assertEqual(
+            rbac.authorize("PRINCIPAL_INVESTIGATOR", Permission.EXECUTE_WORKFLOW).name,
+            "PRINCIPAL_INVESTIGATOR",
+        )
 
 
 if __name__ == "__main__":

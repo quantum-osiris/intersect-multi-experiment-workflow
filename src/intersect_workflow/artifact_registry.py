@@ -1,4 +1,4 @@
-"""Workflow Artifact Registry (Sprint 10 - Objective C).
+"""Workflow Artifact Registry (Sprint 10 - Objective C / Epic C).
 
 Provides content-addressed, versioned, reproducible artifact tracking across
 INTERSECT and Tierkreis hybrid quantum-classical workflow executions:
@@ -6,16 +6,19 @@ INTERSECT and Tierkreis hybrid quantum-classical workflow executions:
   calibration files, execution/entropy receipts, and audit trails.
 - ArtifactVersion: Versioned record with sha256, creation_timestamp,
   creator_node, workflow_wave, and size_bytes.
-- ArtifactDescriptor: Logical artifact metadata + version lineage.
+- ArtifactDescriptor (AC-C1): Logical artifact metadata (`artifact_id`, `sha256`,
+  `timestamp` / `creation_timestamp`, `wave_id` / `workflow_wave`,
+  `producing_node` / `creator_node`) + version lineage.
 - ArtifactManifest: Canonical SHA-256 anchored manifest of all workflow outputs.
-- WorkflowArtifactRegistry: Stores serialized payloads and builds manifests.
+- WorkflowArtifactRegistry (AC-C1, AC-C2, AC-C3): `contains()`, `artifact_count()`,
+  idempotent duplicate detection, and `verify_artifact() -> bool`.
 """
 
 from __future__ import annotations
 
 import base64
 import hashlib
-import json
+import hmac
 import uuid
 from dataclasses import dataclass, field
 from enum import Enum
@@ -104,6 +107,21 @@ class ArtifactDescriptor:
     versions: List[ArtifactVersion] = field(default_factory=list)
     metadata: Dict[str, Any] = field(default_factory=dict)
 
+    @property
+    def timestamp(self) -> str:
+        """AC-C1 alias for creation_timestamp."""
+        return self.creation_timestamp
+
+    @property
+    def wave_id(self) -> int:
+        """AC-C1 alias for workflow_wave."""
+        return self.workflow_wave
+
+    @property
+    def producing_node(self) -> str:
+        """AC-C1 alias for creator_node."""
+        return self.creator_node
+
     def to_dict(self) -> Dict[str, Any]:
         return {
             "artifact_id": self.artifact_id,
@@ -111,8 +129,11 @@ class ArtifactDescriptor:
             "kind": self.kind.value,
             "sha256": self.sha256,
             "creation_timestamp": self.creation_timestamp,
+            "timestamp": self.creation_timestamp,
             "creator_node": self.creator_node,
+            "producing_node": self.creator_node,
             "workflow_wave": self.workflow_wave,
+            "wave_id": self.workflow_wave,
             "media_type": self.media_type,
             "versions": [v.to_dict() for v in self.versions],
             "metadata": dict(self.metadata),
@@ -125,9 +146,11 @@ class ArtifactDescriptor:
             name=str(data["name"]),
             kind=ArtifactKind(data["kind"]),
             sha256=str(data["sha256"]),
-            creation_timestamp=str(data["creation_timestamp"]),
-            creator_node=str(data["creator_node"]),
-            workflow_wave=int(data["workflow_wave"]),
+            creation_timestamp=str(data.get("creation_timestamp") or data["timestamp"]),
+            creator_node=str(data.get("creator_node") or data["producing_node"]),
+            workflow_wave=int(
+                data["workflow_wave"] if "workflow_wave" in data else data["wave_id"]
+            ),
             media_type=str(data.get("media_type", "application/json")),
             versions=[ArtifactVersion.from_dict(v) for v in data.get("versions", [])],
             metadata=dict(data.get("metadata") or {}),
@@ -188,32 +211,66 @@ class ArtifactManifest:
         )
 
 
+def verify_artifact(
+    artifact: Union[ArtifactDescriptor, Dict[str, Any]],
+    content: Union[bytes, str, Dict[str, Any], List[Any]],
+) -> bool:
+    """Boolean fail-closed artifact hash check (AC-C3)."""
+    try:
+        expected_sha = (
+            artifact.sha256
+            if isinstance(artifact, ArtifactDescriptor)
+            else str(artifact.get("sha256", ""))
+        )
+        if len(expected_sha) != 64:
+            return False
+        actual_sha = compute_artifact_sha256(content)
+        return hmac.compare_digest(expected_sha, actual_sha)
+    except Exception:
+        return False
+
+
 class WorkflowArtifactRegistry:
     """Reproducible in-memory / exportable artifact store for INTERSECT & Tierkreis runs."""
 
     def __init__(self) -> None:
         self.descriptors: Dict[str, ArtifactDescriptor] = {}
         self.blobs_by_sha256: Dict[str, bytes] = {}
+        self._blobs_by_artifact_id: Dict[str, bytes] = {}
+
+    def contains(self, artifact_id: str) -> bool:
+        """Return True iff artifact_id is registered (AC-C1)."""
+        return artifact_id in self.descriptors
+
+    def artifact_count(self) -> int:
+        """Return number of distinct logical artifacts in the registry (AC-C2)."""
+        return len(self.descriptors)
 
     def register_artifact(
         self,
         *,
         artifact_id: str,
-        name: str,
-        kind: Union[ArtifactKind, str],
+        name: str = "",
+        kind: Union[ArtifactKind, str] = ArtifactKind.MEASUREMENT_RESULT,
         content: Union[bytes, str, Dict[str, Any], List[Any]],
-        creator_node: str,
-        workflow_wave: int = 0,
+        creator_node: Optional[str] = None,
+        producing_node: Optional[str] = None,
+        workflow_wave: Optional[int] = None,
+        wave_id: Optional[int] = None,
         media_type: str = "application/json",
         creation_timestamp: Optional[str] = None,
         metadata: Optional[Dict[str, Any]] = None,
     ) -> ArtifactDescriptor:
-        """Register a new artifact or append a new version to an existing artifact_id."""
+        """Register a new artifact, deduplicating identical re-registrations (AC-C1, AC-C2)."""
         if not artifact_id:
             raise ValueError("artifact_id must be non-empty")
-        if workflow_wave < 0:
-            raise ValueError("workflow_wave must be >= 0")
 
+        eff_wave = workflow_wave if workflow_wave is not None else (wave_id if wave_id is not None else 0)
+        if eff_wave < 0:
+            raise ValueError("workflow_wave / wave_id must be >= 0")
+
+        eff_creator = creator_node or producing_node or "unknown_node"
+        eff_name = name or artifact_id
         art_kind = kind if isinstance(kind, ArtifactKind) else ArtifactKind(kind)
         raw_bytes = serialize_artifact_content(content)
         digest = hashlib.sha256(raw_bytes).hexdigest()
@@ -221,15 +278,20 @@ class WorkflowArtifactRegistry:
         meta = dict(metadata or {})
 
         self.blobs_by_sha256[digest] = raw_bytes
+        self._blobs_by_artifact_id[artifact_id] = raw_bytes
 
         existing = self.descriptors.get(artifact_id)
+        if existing is not None and hmac.compare_digest(existing.sha256, digest):
+            # AC-C2: Exact duplicate submission does not create duplicate records or versions
+            return existing
+
         next_ver_num = (len(existing.versions) + 1) if existing else 1
         version_entry = ArtifactVersion(
             version=next_ver_num,
             sha256=digest,
             creation_timestamp=ts,
-            creator_node=creator_node,
-            workflow_wave=workflow_wave,
+            creator_node=eff_creator,
+            workflow_wave=eff_wave,
             size_bytes=len(raw_bytes),
             media_type=media_type,
             metadata=meta,
@@ -238,12 +300,12 @@ class WorkflowArtifactRegistry:
         if existing is None:
             descriptor = ArtifactDescriptor(
                 artifact_id=artifact_id,
-                name=name,
+                name=eff_name,
                 kind=art_kind,
                 sha256=digest,
                 creation_timestamp=ts,
-                creator_node=creator_node,
-                workflow_wave=workflow_wave,
+                creator_node=eff_creator,
+                workflow_wave=eff_wave,
                 media_type=media_type,
                 versions=[version_entry],
                 metadata=meta,
@@ -253,12 +315,28 @@ class WorkflowArtifactRegistry:
 
         existing.sha256 = digest
         existing.creation_timestamp = ts
-        existing.creator_node = creator_node
-        existing.workflow_wave = workflow_wave
+        existing.creator_node = eff_creator
+        existing.workflow_wave = eff_wave
         existing.media_type = media_type
         existing.versions.append(version_entry)
         existing.metadata.update(meta)
         return existing
+
+    def verify_artifact(
+        self,
+        artifact_id: str,
+        content: Optional[Union[bytes, str, Dict[str, Any], List[Any]]] = None,
+    ) -> bool:
+        """Verify stored or supplied artifact content against its registered SHA-256 (AC-C3)."""
+        if artifact_id not in self.descriptors:
+            return False
+        desc = self.descriptors[artifact_id]
+        if content is not None:
+            return verify_artifact(desc, content)
+        stored = self._blobs_by_artifact_id.get(artifact_id)
+        if stored is None:
+            return False
+        return verify_artifact(desc, stored)
 
     def get_bytes(self, artifact_id: str, version: Optional[int] = None) -> bytes:
         """Retrieve raw bytes for an artifact (latest version by default)."""
@@ -266,6 +344,8 @@ class WorkflowArtifactRegistry:
             raise KeyError(f"Unknown artifact_id '{artifact_id}'")
         desc = self.descriptors[artifact_id]
         if version is None:
+            if artifact_id in self._blobs_by_artifact_id:
+                return self._blobs_by_artifact_id[artifact_id]
             target_sha = desc.sha256
         else:
             matches = [v for v in desc.versions if v.version == version]

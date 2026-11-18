@@ -148,6 +148,10 @@ class WorkflowGraphRenderer:
         }
         return json.dumps(payload, indent=indent, sort_keys=True)
 
+    def to_dot(self) -> str:
+        """Alias for Graphviz DOT export (AC-G2)."""
+        return self.to_graphviz()
+
     def render(self, fmt: str = "mermaid") -> str:
         key = fmt.strip().lower()
         if key == "mermaid":
@@ -173,6 +177,11 @@ class AuditChainRenderer:
             b.to_dict() if isinstance(b, AuditLedgerBlock) else dict(b)
             for b in raw_blocks
         ]
+
+    @property
+    def audit_nodes(self) -> int:
+        """Number of audit chain nodes rendered (AC-G3)."""
+        return len(self.blocks)
 
     def to_mermaid(self, direction: str = "TD") -> str:
         lines = [f"graph {direction}"]
@@ -229,6 +238,10 @@ class AuditChainRenderer:
             indent=indent,
             sort_keys=True,
         )
+
+    def to_dot(self) -> str:
+        """Alias for Graphviz DOT export (AC-G2)."""
+        return self.to_graphviz()
 
     def render(self, fmt: str = "mermaid") -> str:
         key = fmt.strip().lower()

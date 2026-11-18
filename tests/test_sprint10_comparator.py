@@ -40,6 +40,11 @@ class TestSprint10ComparatorAndQuantumOrigin(unittest.TestCase):
         self.assertEqual(report["metrics"]["swap_overhead_pct"]["metric_winner"], "Quantinuum")
         self.assertEqual(report["metrics"]["cost_estimate"]["metric_winner"], "IBM")
         self.assertEqual(len(report["evidence"]["comparison_sha256"]), 64)
+        # AC-E2 & AC-E3: Attribute access & deterministic repeated outcomes
+        self.assertIsNotNone(report.evidence)
+        report_2 = comparator.compare(arm_a="Quantinuum", arm_b="IBM")
+        self.assertEqual(report.winner, report_2.winner)
+        self.assertEqual(report.scores, report_2.scores)
 
     def test_custom_cost_and_throughput_weights_shift_comparator_winner(self) -> None:
         budget_metrics = [

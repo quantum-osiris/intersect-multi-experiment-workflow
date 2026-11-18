@@ -154,16 +154,20 @@ from .artifact_registry import (
     ArtifactManifest,
     ArtifactVersion,
     WorkflowArtifactRegistry,
+    verify_artifact,
 )
 from .comparator import (
     ComparatorMetric,
+    ComparisonResult,
     ExperimentArm,
     ExperimentComparator,
     MetricOptimizationDirection,
 )
 from .quantum_hardware_contracts import (
     HardwareExecutionContract,
+    HardwareExecutionReceipt,
     QuantumExecutionReceipt,
+    QuantumHardwareTarget,
     QuantumProvider,
     QuantumTopologyKind,
 )
@@ -171,6 +175,7 @@ from .quantum_origin_ingestion import (
     IngestedQuantumOriginEvidence,
     QuantumOriginEvidenceIngestor,
     QuantumOriginValidationError,
+    validate_receipt,
 )
 from .security import (
     AuditLedgerBlock,
@@ -185,6 +190,8 @@ from .security import (
     verify_artifact_hash,
     verify_capsule_integrity,
     verify_receipt_signature,
+    verify_security_object,
+    verify_signature,
 )
 from .spatial_robotics import (
     LabSpatialPathPlanner,
@@ -253,6 +260,7 @@ __all__ = [
     "CircuitBreakerOpenError",
     "CircuitBreakerState",
     "ComparatorMetric",
+    "ComparisonResult",
     "ConditionalBranchSpec",
     "ConditionPredicate",
     "ConsumableItem",
@@ -293,6 +301,7 @@ __all__ = [
     "HPCJobResult",
     "HPCJobSpec",
     "HardwareExecutionContract",
+    "HardwareExecutionReceipt",
     "HardwareProtocol",
     "HardwareRegistry",
     "HumanInTheLoopGate",
@@ -324,6 +333,7 @@ __all__ = [
     "ProtocolWireFrame",
     "ProvenanceGraphBuilder",
     "QuantumExecutionReceipt",
+    "QuantumHardwareTarget",
     "QuantumOriginEvidenceIngestor",
     "QuantumOriginValidationError",
     "QuantumProvider",
@@ -377,7 +387,11 @@ __all__ = [
     "build_acl_hardware_registry",
     "build_acl_workflow_plan",
     "render_dashboard_html",
+    "validate_receipt",
+    "verify_artifact",
     "verify_artifact_hash",
     "verify_capsule_integrity",
     "verify_receipt_signature",
+    "verify_security_object",
+    "verify_signature",
 ]

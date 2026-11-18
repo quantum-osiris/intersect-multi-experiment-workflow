@@ -1,18 +1,20 @@
-"""Quantum Origin Evidence Ingestion & Fail-Closed Verifier (Sprint 10 - Objective F).
+"""Quantum Origin Evidence Ingestion & Fail-Closed Verifier (Sprint 10 - Objective F / Epic F).
 
 Imports and cryptographically verifies external or simulated Quantinuum Quantum Origin
 3-qubit Mermin-M3 certification bundles:
   {
     "provider": "Quantinuum Quantum Origin",
     "job_id": "...",
-    "raw_counts": {...},
-    "receipt": {...}
+    "counts": {...},       # or "raw_counts"
+    "receipt": {...},
+    "signature": "..."
   }
 
-Fails closed on:
-- Missing evidence (provider, job_id for HARDWARE, raw_counts, receipt, Mermin bases)
-- Modified receipts (tampered raw_counts_sha256, receipt_sha256, HMAC signature, or M3 claims)
-- Invalid bounds (M3_lower <= 2.0 classical LHV bound, invalid bitstrings, float shot counts)
+Satisfies Epic F:
+- AC-F1: `validate_receipt()` fails closed (`False`) on missing `provider`, `receipt`,
+  `counts` / `raw_counts`, or `signature`.
+- AC-F2: Enforces `M3_lower_bound > 2.0` (`certified == True`).
+- AC-F3: Verifies `receipt_hash == recomputed_hash` and canonical `raw_counts_sha256`.
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ MERMIN_REQUIRED_BASES = ("XXX", "XYY", "YXY", "YYX")
 VALID_3BIT_OUTCOMES = frozenset(f"{i:03b}" for i in range(8))
 CLASSICAL_MERMIN_BOUND = 2.0
 QUANTUM_MERMIN_MAX = 4.0
+DEFAULT_QUANTUM_ORIGIN_SIGNING_KEY = "intersect-sos-default-hmac-key"
 
 
 class QuantumOriginValidationError(ValueError):
@@ -48,7 +51,7 @@ def evaluate_mermin_m3_raw_counts(
 ) -> Dict[str, Any]:
     """Evaluate 3-qubit GHZ Mermin-M3 correlators directly from raw un-postselected counts."""
     if not isinstance(raw_counts, Mapping) or not raw_counts:
-        raise QuantumOriginValidationError("Missing or empty raw_counts mapping")
+        raise QuantumOriginValidationError("Missing or empty counts mapping")
 
     missing = [b for b in MERMIN_REQUIRED_BASES if b not in raw_counts]
     if missing:
@@ -56,7 +59,7 @@ def evaluate_mermin_m3_raw_counts(
 
     extra = [k for k in raw_counts.keys() if k not in MERMIN_REQUIRED_BASES]
     if extra:
-        raise QuantumOriginValidationError(f"Unexpected measurement bases in raw_counts: {extra}")
+        raise QuantumOriginValidationError(f"Unexpected measurement bases in counts: {extra}")
 
     correlators: Dict[str, float] = {}
     variances: Dict[str, float] = {}
@@ -129,16 +132,33 @@ def evaluate_mermin_m3_raw_counts(
 
 @dataclass(frozen=True)
 class IngestedQuantumOriginEvidence:
-    """Verified, canonicalized Quantum Origin Mermin-M3 evidence record."""
+    """Verified, canonicalized Quantum Origin Mermin-M3 evidence record (AC-F2, AC-F3)."""
 
     provider: str
     job_id: Optional[str]
     evidence_class: str
     raw_counts_sha256: str
     receipt_sha256: str
+    recomputed_receipt_sha256: str
     seed_sha256: str
     mermin_evaluation: Dict[str, Any]
     canonical_bundle: str
+
+    @property
+    def certified(self) -> bool:
+        return bool(self.mermin_evaluation.get("certified", False))
+
+    @property
+    def m3_lower_bound(self) -> float:
+        return float(self.mermin_evaluation.get("m3_lower_bound", 0.0))
+
+    @property
+    def receipt_hash(self) -> str:
+        return self.receipt_sha256
+
+    @property
+    def recomputed_hash(self) -> str:
+        return self.recomputed_receipt_sha256
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -147,7 +167,9 @@ class IngestedQuantumOriginEvidence:
             "evidence_class": self.evidence_class,
             "raw_counts_sha256": self.raw_counts_sha256,
             "receipt_sha256": self.receipt_sha256,
+            "recomputed_receipt_sha256": self.recomputed_receipt_sha256,
             "seed_sha256": self.seed_sha256,
+            "certified": self.certified,
             "mermin_evaluation": dict(self.mermin_evaluation),
         }
 
@@ -192,8 +214,6 @@ class QuantumOriginEvidenceIngestor:
         odd_parities = ["001", "010", "100", "111"]
 
         counts: Dict[str, Dict[str, int]] = {}
-        # For |GHZ> = (|000> + |111>)/sqrt(2):
-        # <XXX> = +1 (even parity favored), <XYY> = <YXY> = <YYX> = -1 (odd parity favored)
         xxx_map: Dict[str, int] = {}
         for i, bitstr in enumerate(even_parities):
             xxx_map[bitstr] = g[i]
@@ -221,9 +241,9 @@ class QuantumOriginEvidenceIngestor:
         job_id: Optional[str] = None,
         seed_bytes_length: int = 64,
         confidence_z: float = 5.0,
-        signing_key: Optional[str] = None,
+        signing_key: Optional[str] = DEFAULT_QUANTUM_ORIGIN_SIGNING_KEY,
     ) -> Dict[str, Any]:
-        """Construct a canonical, SHA-256 anchored Quantum Origin evidence bundle."""
+        """Construct a canonical, SHA-256 & HMAC anchored Quantum Origin evidence bundle."""
         if evidence_class == "SIMULATED" and job_id is not None:
             raise QuantumOriginValidationError(
                 "SIMULATED Quantum Origin bundle must not carry a fabricated job_id"
@@ -267,25 +287,32 @@ class QuantumOriginEvidenceIngestor:
         receipt = dict(receipt_body)
         receipt["receipt_sha256"] = receipt_sha256
 
+        sig_hex: Optional[str] = None
         if signing_key:
-            receipt["signature_hmac_sha256"] = hmac.new(
+            sig_hex = hmac.new(
                 signing_key.encode("utf-8"),
                 canonical_json_dumps(receipt_body).encode("utf-8"),
                 hashlib.sha256,
             ).hexdigest()
+            receipt["signature_hmac_sha256"] = sig_hex
 
-        return {
+        bundle: Dict[str, Any] = {
             "provider": provider,
             "job_id": job_id,
+            "counts": canonical_counts,
             "raw_counts": canonical_counts,
             "receipt": receipt,
         }
+        if sig_hex is not None:
+            bundle["signature"] = sig_hex
+        return bundle
 
     def ingest(
         self,
         bundle: Mapping[str, Any],
         *,
         signing_key: Optional[str] = None,
+        require_signature: bool = False,
     ) -> IngestedQuantumOriginEvidence:
         """Validate and ingest an external or simulated Quantum Origin evidence payload (fail-closed)."""
         if not isinstance(bundle, Mapping):
@@ -297,10 +324,18 @@ class QuantumOriginEvidenceIngestor:
                 f"Missing or unsupported Quantum Origin provider '{provider}'"
             )
 
-        raw_counts = bundle.get("raw_counts")
+        has_raw = "raw_counts" in bundle and bundle["raw_counts"] is not None
+        has_cnt = "counts" in bundle and bundle["counts"] is not None
+        if not has_raw and not has_cnt:
+            raise QuantumOriginValidationError("Missing 'counts' / 'raw_counts' in Quantum Origin bundle")
+        if has_raw and has_cnt:
+            if canonical_json_dumps(bundle["raw_counts"]) != canonical_json_dumps(bundle["counts"]):
+                raise QuantumOriginValidationError("Disagreement between 'counts' and 'raw_counts'")
+        raw_counts = bundle["raw_counts"] if has_raw else bundle["counts"]
+        if not isinstance(raw_counts, Mapping):
+            raise QuantumOriginValidationError("'counts' must be a mapping")
+
         receipt = bundle.get("receipt")
-        if raw_counts is None or not isinstance(raw_counts, Mapping):
-            raise QuantumOriginValidationError("Missing 'raw_counts' in Quantum Origin bundle")
         if receipt is None or not isinstance(receipt, Mapping):
             raise QuantumOriginValidationError("Missing 'receipt' in Quantum Origin bundle")
 
@@ -320,16 +355,16 @@ class QuantumOriginEvidenceIngestor:
             raise QuantumOriginValidationError(
                 "SIMULATED Quantum Origin evidence must not carry a fabricated 'job_id'"
             )
-        if receipt.get("job_id") != job_id:
+        if "job_id" in receipt and receipt.get("job_id") != job_id:
             raise QuantumOriginValidationError(
                 f"Envelope job_id ({job_id!r}) does not match receipt.job_id ({receipt.get('job_id')!r})"
             )
-        if receipt.get("provider") != provider:
+        if "provider" in receipt and receipt.get("provider") != provider:
             raise QuantumOriginValidationError(
                 f"Envelope provider ({provider!r}) does not match receipt.provider ({receipt.get('provider')!r})"
             )
 
-        # 1. Re-evaluate Mermin-M3 bound from raw counts
+        # 1. Re-evaluate Mermin-M3 bound from raw counts (AC-F2)
         confidence_z = float(receipt.get("confidence_z", self.confidence_z))
         eval_res = evaluate_mermin_m3_raw_counts(raw_counts, confidence_z=confidence_z)
         if not eval_res["certified"] or eval_res["m3_lower_bound"] <= CLASSICAL_MERMIN_BOUND:
@@ -365,7 +400,7 @@ class QuantumOriginEvidenceIngestor:
         if len(seed_sha256) != 64:
             raise QuantumOriginValidationError("Receipt missing valid 64-hex seed_sha256")
 
-        # 4. Verify canonical receipt_sha256 over signable body
+        # 4. Verify canonical receipt_sha256 over signable body (AC-F3)
         claimed_receipt_sha = str(receipt.get("receipt_sha256", ""))
         if not claimed_receipt_sha:
             raise QuantumOriginValidationError("Receipt missing 'receipt_sha256'")
@@ -373,7 +408,7 @@ class QuantumOriginEvidenceIngestor:
         signable_body = {
             k: v
             for k, v in receipt.items()
-            if k not in ("receipt_sha256", "signature_hmac_sha256")
+            if k not in ("receipt_sha256", "signature_hmac_sha256", "signature")
         }
         recomputed_receipt_sha = canonical_sha256_hex(signable_body)
         if not hmac.compare_digest(recomputed_receipt_sha, claimed_receipt_sha):
@@ -381,19 +416,33 @@ class QuantumOriginEvidenceIngestor:
                 "Modified Quantum Origin receipt: receipt_sha256 integrity check failed"
             )
 
-        # 5. Optional HMAC signature verification
-        if signing_key is not None or receipt.get("signature_hmac_sha256") is not None:
-            if not signing_key:
+        # 5. Signature verification (AC-F1)
+        provided_sig = (
+            bundle.get("signature")
+            or receipt.get("signature_hmac_sha256")
+            or receipt.get("signature")
+        )
+        if bundle.get("signature") and receipt.get("signature_hmac_sha256"):
+            if not hmac.compare_digest(
+                str(bundle["signature"]), str(receipt["signature_hmac_sha256"])
+            ):
                 raise QuantumOriginValidationError(
-                    "Signed Quantum Origin receipt requires signing_key for verification"
+                    "Envelope signature disagrees with receipt.signature_hmac_sha256"
                 )
-            provided_sig = str(receipt.get("signature_hmac_sha256", ""))
+
+        if require_signature and not provided_sig:
+            raise QuantumOriginValidationError("Missing required 'signature' in Quantum Origin bundle")
+
+        if signing_key is not None or provided_sig is not None:
+            eff_key = signing_key or DEFAULT_QUANTUM_ORIGIN_SIGNING_KEY
+            if not provided_sig or not isinstance(provided_sig, str):
+                raise QuantumOriginValidationError("Missing Quantum Origin HMAC signature")
             expected_sig = hmac.new(
-                signing_key.encode("utf-8"),
+                eff_key.encode("utf-8"),
                 canonical_json_dumps(signable_body).encode("utf-8"),
                 hashlib.sha256,
             ).hexdigest()
-            if not provided_sig or not hmac.compare_digest(provided_sig, expected_sig):
+            if not hmac.compare_digest(provided_sig, expected_sig):
                 raise QuantumOriginValidationError(
                     "Quantum Origin receipt HMAC signature verification failed"
                 )
@@ -402,8 +451,10 @@ class QuantumOriginEvidenceIngestor:
             {
                 "provider": provider,
                 "job_id": job_id,
+                "counts": canonical_counts,
                 "raw_counts": canonical_counts,
                 "receipt": dict(receipt),
+                "signature": provided_sig,
             }
         )
         return IngestedQuantumOriginEvidence(
@@ -411,8 +462,31 @@ class QuantumOriginEvidenceIngestor:
             job_id=job_id,
             evidence_class=evidence_class,
             raw_counts_sha256=recomputed_counts_sha,
-            receipt_sha256=recomputed_receipt_sha,
+            receipt_sha256=claimed_receipt_sha,
+            recomputed_receipt_sha256=recomputed_receipt_sha,
             seed_sha256=seed_sha256,
             mermin_evaluation=eval_res,
             canonical_bundle=canonical_bundle,
         )
+
+    def validate_receipt(
+        self,
+        bundle: Mapping[str, Any],
+        *,
+        signing_key: Optional[str] = None,
+    ) -> bool:
+        """Fail-closed boolean validator requiring provider, receipt, counts, and signature (AC-F1)."""
+        try:
+            self.ingest(bundle, signing_key=signing_key, require_signature=True)
+            return True
+        except Exception:
+            return False
+
+
+def validate_receipt(
+    bundle: Mapping[str, Any],
+    *,
+    signing_key: Optional[str] = None,
+) -> bool:
+    """Top-level fail-closed Quantum Origin receipt validator (AC-F1)."""
+    return QuantumOriginEvidenceIngestor().validate_receipt(bundle, signing_key=signing_key)

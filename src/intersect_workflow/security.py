@@ -303,6 +303,46 @@ class ReplayProtectionLedger:
             self.seen_capsule_ids.add(capsule_id)
         return True, None
 
+    def validate_execution(
+        self,
+        execution_or_capsule: Any,
+        *,
+        nonce: Optional[str] = None,
+        capsule_id: Optional[str] = None,
+    ) -> bool:
+        """Boolean replay-protection check rejecting duplicate execution_id / nonce / capsule_id (AC-H2)."""
+        try:
+            if hasattr(execution_or_capsule, "execution_id") and hasattr(
+                execution_or_capsule, "nonce"
+            ):
+                eff_exec = str(execution_or_capsule.execution_id)
+                eff_nonce = str(nonce if nonce is not None else execution_or_capsule.nonce)
+                eff_cap = str(
+                    capsule_id
+                    if capsule_id is not None
+                    else getattr(execution_or_capsule, "capsule_id", "")
+                ) or None
+            elif isinstance(execution_or_capsule, dict):
+                eff_exec = str(execution_or_capsule.get("execution_id", ""))
+                eff_nonce = str(
+                    nonce if nonce is not None else execution_or_capsule.get("nonce", "")
+                )
+                eff_cap = str(
+                    capsule_id
+                    if capsule_id is not None
+                    else execution_or_capsule.get("capsule_id", "")
+                ) or None
+            else:
+                eff_exec = str(execution_or_capsule or "")
+                eff_nonce = str(nonce if nonce is not None else f"nonce:{eff_exec}")
+                eff_cap = capsule_id
+            ok, _ = self.verify_and_record(
+                nonce=eff_nonce, execution_id=eff_exec, capsule_id=eff_cap
+            )
+            return bool(ok)
+        except Exception:
+            return False
+
 
 def verify_receipt_signature(
     receipt: Any,
@@ -345,6 +385,43 @@ def verify_receipt_signature(
     if not hmac.compare_digest(provided_sig, expected_sig):
         return False, "Receipt signature mismatch (HMAC-SHA256 verification failed)"
     return True, None
+
+
+def verify_signature(
+    receipt: Any,
+    secret_key: str = "intersect-sos-default-hmac-key",
+) -> bool:
+    """Boolean fail-closed receipt signature verifier (AC-H1, AC-H4)."""
+    try:
+        ok, _ = verify_receipt_signature(receipt, secret_key=secret_key)
+        return bool(ok)
+    except Exception:
+        return False
+
+
+def verify_security_object(
+    target: Any,
+    *,
+    secret_key: str = "intersect-sos-default-hmac-key",
+    replay_ledger: Optional[ReplayProtectionLedger] = None,
+) -> bool:
+    """Universal fail-closed boolean security verifier that never returns True on error (AC-H4)."""
+    try:
+        if target is None:
+            return False
+        from .workflow_capsule import WorkflowCapsule
+
+        if isinstance(target, WorkflowCapsule) or (
+            isinstance(target, dict) and "capsule_id" in target and "tierkreis_graph_sha256" in target
+        ):
+            ok, _ = verify_capsule_integrity(
+                target, secret_key=secret_key, replay_ledger=replay_ledger
+            )
+            return bool(ok)
+        ok_sig, _ = verify_receipt_signature(target, secret_key=secret_key)
+        return bool(ok_sig)
+    except Exception:
+        return False
 
 
 def verify_artifact_hash(

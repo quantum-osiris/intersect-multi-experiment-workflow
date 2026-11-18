@@ -134,7 +134,7 @@ class TierkreisTaskNode:
                 for k in sorted(self.inputs.keys())
             },
             "metadata": {
-                str(k): self.metadata[k]
+                str(k): _encode_input_value(self.metadata[k])
                 for k in sorted(self.metadata.keys())
             },
         }
@@ -191,13 +191,28 @@ class TierkreisGraph:
         return self
 
     def to_dict(self) -> Dict[str, Any]:
+        sorted_ids = sorted(self.tasks.keys())
+        nodes_list = [self.tasks[nid].to_dict() for nid in sorted_ids]
+        edges_list: List[Dict[str, str]] = []
+        for nid in sorted_ids:
+            tnode = self.tasks[nid]
+            for in_key in sorted(tnode.inputs.keys()):
+                val = tnode.inputs[in_key]
+                if isinstance(val, TKRRef) and val.node_id != "__inputs__":
+                    edges_list.append(
+                        {
+                            "upstream": val.node_id,
+                            "downstream": nid,
+                            "input_key": str(in_key),
+                            "port_name": val.port_name,
+                        }
+                    )
         return {
             "schema": self.SCHEMA_VERSION,
             "name": self.name,
-            "tasks": {
-                nid: self.tasks[nid].to_dict()
-                for nid in sorted(self.tasks.keys())
-            },
+            "nodes": nodes_list,
+            "edges": edges_list,
+            "tasks": {nid: self.tasks[nid].to_dict() for nid in sorted_ids},
             "outputs": {
                 out_k: self.outputs[out_k].to_dict()
                 for out_k in sorted(self.outputs.keys())
@@ -206,12 +221,19 @@ class TierkreisGraph:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "TierkreisGraph":
-        if not isinstance(data, dict) or "name" not in data or "tasks" not in data:
+        if not isinstance(data, dict) or "name" not in data or (
+            "tasks" not in data and "nodes" not in data
+        ):
             raise ValueError("Invalid serialized TierkreisGraph payload")
         g = cls(name=str(data["name"]))
-        tasks_map = data.get("tasks") or {}
-        for nid in sorted(tasks_map.keys()):
-            g.tasks[nid] = TierkreisTaskNode.from_dict(tasks_map[nid])
+        if "tasks" in data and isinstance(data["tasks"], dict):
+            tasks_map = data["tasks"]
+            for nid in sorted(tasks_map.keys()):
+                g.tasks[nid] = TierkreisTaskNode.from_dict(tasks_map[nid])
+        else:
+            for ndata in data.get("nodes") or []:
+                node = TierkreisTaskNode.from_dict(ndata)
+                g.tasks[node.node_id] = node
         g._counter = len(g.tasks)
         outputs_map = data.get("outputs") or {}
         g.outputs = {

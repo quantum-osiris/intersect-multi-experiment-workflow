@@ -201,6 +201,71 @@ class TestSprint10CapsulesAndVisualization(unittest.TestCase):
         parsed = json.loads(audit_renderer.render("json"))
         self.assertEqual(parsed["block_count"], len(run_res["audit_chain"].blocks))
 
+    def test_ac_d1_d2_d3_capsule_export_rehydration_and_tamper_failure(self) -> None:
+        g = _build_reference_hybrid_graph()
+        inputs = {"shots_per_setting": 2048, "logical_2q_gates": 20}
+        adapter = TierkreisRuntimeAdapter()
+        run_res = asyncio.run(adapter.run_graph(g, inputs=inputs))
+        capsule = WorkflowCapsule.from_run_result(g, inputs, run_res)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cap_path = Path(tmpdir) / "capsule.json"
+            raw_json = capsule.export_json(cap_path)
+            exported_obj = json.loads(raw_json)
+
+            # AC-D1: Required top-level views present
+            for req_key in ("workflow", "graph", "receipts", "artifacts", "audit_chain"):
+                self.assertIn(req_key, exported_obj)
+
+            # AC-D2: Rehydrate via WorkflowCapsule.load() and verify() == True
+            rehydrated = WorkflowCapsule.load(cap_path)
+            self.assertTrue(rehydrated.verify())
+
+            # AC-D3: Manual modification fails validation
+            exported_obj["workflow"]["name"] = "manually_tampered_workflow"
+            tampered_path = Path(tmpdir) / "tampered_capsule.json"
+            tampered_path.write_text(json.dumps(exported_obj), encoding="utf-8")
+            tampered_cap = WorkflowCapsule.load(tampered_path)
+            self.assertFalse(tampered_cap.verify())
+
+            # Exercise convenience properties and multi-format WorkflowCapsule.load()
+            self.assertEqual(capsule.workflow["workflow_id"], g.name)
+            self.assertEqual(capsule.graph["name"], g.name)
+            self.assertIn("hardware", capsule.receipts)
+            self.assertIn("artifacts", capsule.artifacts)
+            self.assertGreater(len(capsule.audit_chain), 0)
+
+            nd_path = Path(tmpdir) / "cap.ndjson"
+            tgz_path = Path(tmpdir) / "cap.tar.gz"
+            nd_str = capsule.export_ndjson(nd_path)
+            capsule.export_tar_gz(tgz_path)
+
+            self.assertTrue(WorkflowCapsule.load(nd_path).verify())
+            self.assertTrue(WorkflowCapsule.load(tgz_path).verify())
+            self.assertTrue(WorkflowCapsule.load(str(tgz_path)).verify())
+            self.assertTrue(WorkflowCapsule.load(nd_str).verify())
+            self.assertTrue(WorkflowCapsule.load(capsule.to_dict()).verify())
+
+            # Alias-only rehydration (without workflow_definition / tierkreis_graph keys)
+            alias_only = {
+                "capsule_id": capsule.capsule_id,
+                "execution_id": capsule.execution_id,
+                "nonce": capsule.nonce,
+                "created_at": capsule.created_at,
+                "workflow": capsule.workflow,
+                "inputs": capsule.inputs,
+                "outputs": capsule.outputs,
+                "graph": capsule.graph,
+                "tierkreis_graph_sha256": capsule.tierkreis_graph_sha256,
+                "audit_chain": capsule.audit_chain,
+                "receipts": capsule.receipts,
+                "artifacts": capsule.artifacts,
+                "artifact_blobs": capsule.artifact_blobs,
+                "capsule_sha256": capsule.capsule_sha256,
+                "signature_hmac_sha256": capsule.signature_hmac_sha256,
+            }
+            self.assertTrue(WorkflowCapsule.load(alias_only).verify())
+
 
 if __name__ == "__main__":
     unittest.main()
