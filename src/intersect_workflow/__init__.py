@@ -1,0 +1,316 @@
+"""INTERSECT Multi-Experiment Workflow Strategic Pattern Reference Implementation."""
+
+from .acl_use_case import build_acl_hardware_registry, build_acl_workflow_plan
+from .active_learning import (
+    AcquisitionStrategy,
+    GPPosteriorPrediction,
+    GaussianProcessActiveLearner,
+)
+from .agent_swarm import (
+    AgentCritique,
+    AnalyticalSpectroscopistAgent,
+    BlackboardProposal,
+    SafetyComplianceAgent,
+    ScientificBlackboard,
+    SwarmCoordinator,
+    SynthesisChemistAgent,
+)
+from .api_server import IntersectWorkflowAPIServer
+from .campaign import (
+    CampaignExecutionSummary,
+    CampaignItem,
+    CampaignQueueScheduler,
+    StaticAnalysisReport,
+    WorkflowStaticAnalyzer,
+)
+from .cloud_native import (
+    BenchmarkMetricsReport,
+    DeploymentManifestGenerator,
+    SystemOfSystemsBenchmarkSuite,
+)
+from .contracts import (
+    CapabilityContract,
+    CapabilityContractRegistry,
+    ContractViolationError,
+    ParameterSchema,
+    SpecGenerator,
+)
+from .controllers import (
+    DesignOfExperimentsRunner,
+    ExperimentController,
+    ExperimentSteeringController,
+)
+from .dashboard import render_dashboard_html
+from .diagnostics import (
+    AssimilationState,
+    CUSUMAlert,
+    CUSUMDriftDetector,
+    OnlineDigitalTwinCalibrator,
+    RootCauseDiagnosis,
+    RootCauseDiagnosticsEngine,
+)
+from .fair_rocrate import (
+    ReproducibilityReport,
+    ReproducibilityVerifier,
+    ROCrateExporter,
+)
+from .federation import (
+    CustodyTransferEvent,
+    FacilityNode,
+    FederatedSystemOfSystemsRouter,
+    ResourceContentionScheduler,
+    ResourceLease,
+    SampleChainOfCustodyLedger,
+)
+from .formal_verification import (
+    LTLPropertyResult,
+    PetriNetAnalysisReport,
+    PetriNetWorkflowAnalyzer,
+    TemporalLogicModelChecker,
+)
+from .hardware import Actuator, HardwareRegistry, Instrument, Robot, Sensor
+from .hierarchical import (
+    ConditionalBranchSpec,
+    DynamicBranchingWorkflowController,
+    SubWorkflowCompositeRunner,
+)
+from .intelligence import (
+    ApprovalDecision,
+    ContinuousSafetyWatchdog,
+    HumanInTheLoopGate,
+    ParameterBound,
+    ResponseSurfaceDoEOptimizer,
+)
+from .intent_compiler import (
+    CompiledIntentReport,
+    IntentStageNode,
+    IntentWorkflowCompiler,
+)
+from .iri_compute import (
+    DataArtifactBlob,
+    DataStagingManager,
+    HPCComputeFacility,
+    HPCJobResult,
+    HPCJobSpec,
+)
+from .manuscript import ScientificDossier, ScientificPublicationGenerator
+from .microservices import (
+    CapabilityServiceAdapter,
+    DistributedHardwareRegistry,
+    IntersectEventBus,
+    IntersectMessage,
+    MessageKind,
+)
+from .models import (
+    ActionExecutionRecord,
+    ConditionPredicate,
+    ControlStrategy,
+    DependencyEdge,
+    DesignOfExperimentsPolicy,
+    DoEIterationRecord,
+    ExecutionPhase,
+    ExecutionStatus,
+    ExperimentExecutionResult,
+    ExperimentPlan,
+    MultiExperimentWorkflowPlan,
+    PlanAction,
+    SafetyCondition,
+    SafetyEventRecord,
+    SteeringEventRecord,
+    SteeringRule,
+    TargetComponentType,
+    TelemetryPoint,
+    WorkflowExecutionResult,
+)
+from .observability import ObservabilityCollector, ProvenanceGraphBuilder, TraceSpan
+from .multifidelity import FidelitySample, MultiFidelityCoKrigingOptimizer
+from .pareto_mpc import (
+    ModelPredictiveSteeringEngine,
+    MultiObjectiveParetoDoEOptimizer,
+    ObjectiveSpec,
+)
+from .persistence import WorkflowBlueprintSerializer, WorkflowCheckpointStore
+from .protocol_bridges import (
+    EPICSChannelAccessBridge,
+    HardwareProtocol,
+    OPCUAIndustrialBridge,
+    ProtocolBridgedHardwareRegistry,
+    ProtocolWireFrame,
+    SiLA2LaboratoryBridge,
+)
+from .resilience import (
+    CircuitBreakerOpenError,
+    CircuitBreakerState,
+    DeadLetterEntry,
+    DeadLetterQueue,
+    DigitalTwinSimulator,
+    InstrumentCircuitBreaker,
+    ResilientHardwareRegistry,
+    RetryPolicy,
+)
+from .security import (
+    AuditLedgerBlock,
+    AuthorizationError,
+    MessageSigner,
+    Permission,
+    Principal,
+    RBACAuthorizer,
+    Role,
+    TamperEvidentAuditChain,
+)
+from .spatial_robotics import (
+    LabSpatialPathPlanner,
+    ObstacleBox3D,
+    Point3D,
+    RoboticTrajectoryReport,
+    TrajectoryWaypoint,
+)
+from .stream_processing import (
+    AdaptiveTelemetryStreamProcessor,
+    QoSPriority,
+    WindowAggregateStats,
+)
+from .sustainability import (
+    ConsumableItem,
+    GreenChemistryAccountant,
+    GreenChemistryReport,
+    LaboratoryInventoryLedger,
+)
+from .time_travel import (
+    BlueprintSemanticDiff,
+    BlueprintVersionCommit,
+    CounterfactualScenario,
+    CounterfactualWhatIfSimulator,
+    ExecutionTimelineFrame,
+    ExecutionTimeTravelDebugger,
+    WorkflowVersionRepository,
+)
+from .workflow import DAGValidationError, MultiExperimentWorkflowController, WorkflowDAG
+
+__all__ = [
+    "Actuator",
+    "ActionExecutionRecord",
+    "AgentCritique",
+    "AnalyticalSpectroscopistAgent",
+    "ApprovalDecision",
+    "AssimilationState",
+    "AuditLedgerBlock",
+    "AuthorizationError",
+    "BlackboardProposal",
+    "BlueprintSemanticDiff",
+    "BlueprintVersionCommit",
+    "CUSUMAlert",
+    "CUSUMDriftDetector",
+    "CampaignExecutionSummary",
+    "CampaignItem",
+    "CampaignQueueScheduler",
+    "CapabilityContract",
+    "CapabilityContractRegistry",
+    "CapabilityServiceAdapter",
+    "CircuitBreakerOpenError",
+    "CircuitBreakerState",
+    "ConditionalBranchSpec",
+    "ConditionPredicate",
+    "ConsumableItem",
+    "ContinuousSafetyWatchdog",
+    "ContractViolationError",
+    "ControlStrategy",
+    "CounterfactualScenario",
+    "CounterfactualWhatIfSimulator",
+    "CustodyTransferEvent",
+    "DAGValidationError",
+    "DataArtifactBlob",
+    "DataStagingManager",
+    "DeadLetterEntry",
+    "DeadLetterQueue",
+    "DependencyEdge",
+    "DesignOfExperimentsPolicy",
+    "DesignOfExperimentsRunner",
+    "DigitalTwinSimulator",
+    "DistributedHardwareRegistry",
+    "DoEIterationRecord",
+    "DynamicBranchingWorkflowController",
+    "EPICSChannelAccessBridge",
+    "ExecutionPhase",
+    "ExecutionStatus",
+    "ExecutionTimeTravelDebugger",
+    "ExecutionTimelineFrame",
+    "ExperimentController",
+    "ExperimentExecutionResult",
+    "ExperimentPlan",
+    "ExperimentSteeringController",
+    "FacilityNode",
+    "FederatedSystemOfSystemsRouter",
+    "GreenChemistryAccountant",
+    "GreenChemistryReport",
+    "HPCComputeFacility",
+    "HPCJobResult",
+    "HPCJobSpec",
+    "HardwareProtocol",
+    "HardwareRegistry",
+    "HumanInTheLoopGate",
+    "Instrument",
+    "InstrumentCircuitBreaker",
+    "IntersectEventBus",
+    "IntersectMessage",
+    "IntersectWorkflowAPIServer",
+    "LaboratoryInventoryLedger",
+    "MessageKind",
+    "MessageSigner",
+    "ModelPredictiveSteeringEngine",
+    "MultiExperimentWorkflowController",
+    "MultiExperimentWorkflowPlan",
+    "MultiObjectiveParetoDoEOptimizer",
+    "OPCUAIndustrialBridge",
+    "ObjectiveSpec",
+    "ObservabilityCollector",
+    "OnlineDigitalTwinCalibrator",
+    "ParameterBound",
+    "ParameterSchema",
+    "Permission",
+    "PlanAction",
+    "Principal",
+    "ProtocolBridgedHardwareRegistry",
+    "ProtocolWireFrame",
+    "ProvenanceGraphBuilder",
+    "RBACAuthorizer",
+    "ROCrateExporter",
+    "ReproducibilityReport",
+    "ReproducibilityVerifier",
+    "ResilientHardwareRegistry",
+    "ResourceContentionScheduler",
+    "ResourceLease",
+    "ResponseSurfaceDoEOptimizer",
+    "RetryPolicy",
+    "Robot",
+    "Role",
+    "RootCauseDiagnosis",
+    "RootCauseDiagnosticsEngine",
+    "SafetyComplianceAgent",
+    "SafetyCondition",
+    "SafetyEventRecord",
+    "SampleChainOfCustodyLedger",
+    "ScientificBlackboard",
+    "Sensor",
+    "SiLA2LaboratoryBridge",
+    "SpecGenerator",
+    "StaticAnalysisReport",
+    "SteeringEventRecord",
+    "SteeringRule",
+    "SubWorkflowCompositeRunner",
+    "SwarmCoordinator",
+    "SynthesisChemistAgent",
+    "TamperEvidentAuditChain",
+    "TargetComponentType",
+    "TelemetryPoint",
+    "TraceSpan",
+    "WorkflowBlueprintSerializer",
+    "WorkflowCheckpointStore",
+    "WorkflowDAG",
+    "WorkflowExecutionResult",
+    "WorkflowStaticAnalyzer",
+    "WorkflowVersionRepository",
+    "build_acl_hardware_registry",
+    "build_acl_workflow_plan",
+    "render_dashboard_html",
+]
