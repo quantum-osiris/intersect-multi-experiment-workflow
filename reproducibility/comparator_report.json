@@ -1,0 +1,131 @@
+{
+  "evidence": {
+    "arm_a": {
+      "backend_id": "quantinuum_helios_selene",
+      "circuit_depth": 12,
+      "cost_estimate": 18.5,
+      "entropy_rate": 0.498507,
+      "estimated_runtime_sec": 0.18,
+      "evidence_class": "SIMULATED",
+      "fidelity": 0.984318,
+      "metadata": {},
+      "name": "Quantinuum",
+      "provider": "Quantinuum",
+      "receipt_sha256": "856683d35687d82d76c39e87737da0a6bd59a0579082a5f30c9fc0386c285496",
+      "swap_overhead_pct": 0.0,
+      "two_qubit_gate_count": 20
+    },
+    "arm_b": {
+      "backend_id": "ibm_fez",
+      "circuit_depth": 28,
+      "cost_estimate": 6.4,
+      "entropy_rate": 0.3125,
+      "estimated_runtime_sec": 0.14,
+      "evidence_class": "SIMULATED",
+      "fidelity": 0.633423,
+      "metadata": {},
+      "name": "IBM",
+      "provider": "IBM Quantum",
+      "receipt_sha256": "4b71373e8132d7c9d0d6082dd960cc7cd717b42e76b74447400ba2826e4f679e",
+      "swap_overhead_pct": 37.5,
+      "two_qubit_gate_count": 32
+    },
+    "comparison_sha256": "fa8e06647b39924b66cdd5025e169c4caf1c61cacc6e574b460f82451c5499b2",
+    "weighted_scores": {
+      "IBM": 0.592349,
+      "Quantinuum": 0.912372
+    },
+    "winner": "Quantinuum"
+  },
+  "metrics": {
+    "circuit_depth": {
+      "IBM": 28.0,
+      "Quantinuum": 12.0,
+      "direction": "lower_is_better",
+      "metric_winner": "Quantinuum",
+      "scores": {
+        "IBM": 0.428571,
+        "Quantinuum": 1.0
+      },
+      "unit": "layers",
+      "weight": 0.1
+    },
+    "cost_estimate": {
+      "IBM": 6.4,
+      "Quantinuum": 18.5,
+      "direction": "lower_is_better",
+      "metric_winner": "IBM",
+      "scores": {
+        "IBM": 1.0,
+        "Quantinuum": 0.345946
+      },
+      "unit": "USD",
+      "weight": 0.1
+    },
+    "entropy_rate": {
+      "IBM": 0.3125,
+      "Quantinuum": 0.498507,
+      "direction": "higher_is_better",
+      "metric_winner": "Quantinuum",
+      "scores": {
+        "IBM": 0.626872,
+        "Quantinuum": 1.0
+      },
+      "unit": "bits/round",
+      "weight": 0.1
+    },
+    "estimated_runtime_sec": {
+      "IBM": 0.14,
+      "Quantinuum": 0.18,
+      "direction": "lower_is_better",
+      "metric_winner": "IBM",
+      "scores": {
+        "IBM": 1.0,
+        "Quantinuum": 0.777778
+      },
+      "unit": "seconds",
+      "weight": 0.1
+    },
+    "fidelity": {
+      "IBM": 0.633423,
+      "Quantinuum": 0.984318,
+      "direction": "higher_is_better",
+      "metric_winner": "Quantinuum",
+      "scores": {
+        "IBM": 0.643515,
+        "Quantinuum": 1.0
+      },
+      "unit": "probability",
+      "weight": 0.3
+    },
+    "swap_overhead_pct": {
+      "IBM": 37.5,
+      "Quantinuum": 0.0,
+      "direction": "lower_is_better",
+      "metric_winner": "Quantinuum",
+      "scores": {
+        "IBM": 0.0,
+        "Quantinuum": 1.0
+      },
+      "unit": "percent",
+      "weight": 0.15
+    },
+    "two_qubit_gate_count": {
+      "IBM": 32.0,
+      "Quantinuum": 20.0,
+      "direction": "lower_is_better",
+      "metric_winner": "Quantinuum",
+      "scores": {
+        "IBM": 0.625,
+        "Quantinuum": 1.0
+      },
+      "unit": "gates",
+      "weight": 0.15
+    }
+  },
+  "scores": {
+    "IBM": 0.592349,
+    "Quantinuum": 0.912372
+  },
+  "winner": "Quantinuum"
+}

@@ -1,0 +1,13 @@
+graph TD
+ibm_arm["aer_worker:execute_ibm_heron_arm"]
+mermin_entropy["quantinuum_worker:certify_mermin_m3_seed"]
+nexus_consolidate["nexus_worker:consolidate_nexus_capsule"]
+pytket_compile["pytket_worker:compile_hierarchical_8q_tree"]
+quantinuum_arm["guppy_worker:execute_quantinuum_selene_arm"]
+
+ibm_arm-->nexus_consolidate
+mermin_entropy-->ibm_arm
+mermin_entropy-->quantinuum_arm
+pytket_compile-->ibm_arm
+pytket_compile-->quantinuum_arm
+quantinuum_arm-->nexus_consolidate

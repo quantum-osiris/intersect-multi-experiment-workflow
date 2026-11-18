@@ -1,0 +1,1160 @@
+{
+  "artifact_blobs": {
+    "calibration_ibm": "eyJhcmNoaXRlY3R1cmUiOiJJQk0gSGVyb24gcjIgSGVhdnktSGV4IiwiYmFja2VuZF9pZCI6ImlibV9mZXoiLCJtZWRpYW5fY3pfZXJyb3IiOjAuMDAyOCwicXViaXRzIjoxNTZ9",
+    "calibration_quantinuum": "eyJhbGxfdG9fYWxsX2Nvbm5lY3Rpdml0eSI6dHJ1ZSwiYXJjaGl0ZWN0dXJlIjoiUXVhbnRpbnV1bSBRQ0NEIElvbiBUcmFwIiwiYmFja2VuZF9pZCI6InF1YW50aW51dW1faGVsaW9zX3NlbGVuZSIsInR3b19xdWJpdF9maWRlbGl0eSI6MC45OTkyMX0=",
+    "circuit_pytket_compile": "eyJoZWF2eV9oZXhfMnFfZ2F0ZXMiOjMyLCJodWdyX2NvbXBpbGVkIjp0cnVlLCJtZXRyaWNzIjp7InRrcl9weXRrZXRfd29ya2VyX2ZpZGVsaXR5X3NlbnNvci53b3JrZXJfZmlkZWxpdHkiOjEuMCwid29ya2VyX2ZpZGVsaXR5IjoxLjB9LCJxY2NkXzJxX2dhdGVzIjoyMCwic3dhcF9nYXRlX3JlZHVjdGlvbl9wY3QiOjM3LjV9",
+    "entropy_receipt_mermin_entropy": "eyJqb2JfaWQiOm51bGwsInByb3ZpZGVyIjoiUXVhbnRpbnV1bSBRdWFudHVtIE9yaWdpbiIsInJhd19jb3VudHMiOnsiWFhYIjp7IjAwMCI6MTAwNiwiMDAxIjoxOCwiMDEwIjoxOCwiMDExIjoxMDA2LCIxMDAiOjE4LCIxMDEiOjEwMDYsIjExMCI6MTAwNiwiMTExIjoxOH0sIlhZWSI6eyIwMDAiOjE4LCIwMDEiOjEwMDYsIjAxMCI6MTAwNiwiMDExIjoxOCwiMTAwIjoxMDA2LCIxMDEiOjE4LCIxMTAiOjE4LCIxMTEiOjEwMDZ9LCJZWFkiOnsiMDAwIjoxOCwiMDAxIjoxMDA2LCIwMTAiOjEwMDYsIjAxMSI6MTgsIjEwMCI6MTAwNiwiMTAxIjoxOCwiMTEwIjoxOCwiMTExIjoxMDA2fSwiWVlYIjp7IjAwMCI6MTgsIjAwMSI6MTAwNiwiMDEwIjoxMDA2LCIwMTEiOjE4LCIxMDAiOjEwMDYsIjEwMSI6MTgsIjExMCI6MTgsIjExMSI6MTAwNn19LCJyZWNlaXB0Ijp7ImNlcnRpZmllZF9taW5fZW50cm9weV9wZXJfcm91bmQiOjAuNDk3NzExLCJjb25maWRlbmNlX3oiOjUuMCwiZXZpZGVuY2VfY2xhc3MiOiJTSU1VTEFURUQiLCJqb2JfaWQiOm51bGwsIm0zX2xvd2VyX2JvdW5kIjozLjgxODMwOSwibTNfcmF3IjozLjg1OTM3NSwicHJvdmlkZXIiOiJRdWFudGludXVtIFF1YW50dW0gT3JpZ2luIiwicmF3X2NvdW50c19zaGEyNTYiOiI3M2FhZDBiODVlZTI1M2Q4N2U5NzcwYzZkZjU3MjAzZmMwMzlhMzM0ODdhZjViYTg3MjJlNzg5ZTRlN2ZhNWNjIiwicmVjZWlwdF9zaGEyNTYiOiIwZjllNWEzZjZmOTVkNmVhMDcyNDE5NzA5MDNkZmE2MWU4MWE1YzI1YzM4ZDhlZDVhYzQ2MDc2ZWViZDIzNjJiIiwic2NoZW1hIjoiaW50ZXJzZWN0LXF1YW50dW0tb3JpZ2luLXJlY2VpcHQvdjEiLCJzZWVkX251bV9ieXRlcyI6NjQsInNlZWRfc2hhMjU2IjoiZmY1ZGI2MTE2MjkzZjc2ODhlMWRhZDNjOGQ4MmYwZTE5NDY1ZmI3N2I2NTNjZTQwZGMzN2JmZWQ2MTA1ODdjNiIsInNpZ25hdHVyZV9obWFjX3NoYTI1NiI6IjY3YmMwNmZhMWNmOGU1ZDM4N2VmMTQ4MTFiNDU3N2QwOGFhYTZiOWMxNTZkOWI3YWI0ZmE2YTgwMDZiNzAxODgifX0=",
+    "entropy_receipt_nexus_consolidate": "eyJqb2JfaWQiOm51bGwsInByb3ZpZGVyIjoiUXVhbnRpbnV1bSBRdWFudHVtIE9yaWdpbiIsInJhd19jb3VudHMiOnsiWFhYIjp7IjAwMCI6MTAwNiwiMDAxIjoxOCwiMDEwIjoxOCwiMDExIjoxMDA2LCIxMDAiOjE4LCIxMDEiOjEwMDYsIjExMCI6MTAwNiwiMTExIjoxOH0sIlhZWSI6eyIwMDAiOjE4LCIwMDEiOjEwMDYsIjAxMCI6MTAwNiwiMDExIjoxOCwiMTAwIjoxMDA2LCIxMDEiOjE4LCIxMTAiOjE4LCIxMTEiOjEwMDZ9LCJZWFkiOnsiMDAwIjoxOCwiMDAxIjoxMDA2LCIwMTAiOjEwMDYsIjAxMSI6MTgsIjEwMCI6MTAwNiwiMTAxIjoxOCwiMTEwIjoxOCwiMTExIjoxMDA2fSwiWVlYIjp7IjAwMCI6MTgsIjAwMSI6MTAwNiwiMDEwIjoxMDA2LCIwMTEiOjE4LCIxMDAiOjEwMDYsIjEwMSI6MTgsIjExMCI6MTgsIjExMSI6MTAwNn19LCJyZWNlaXB0Ijp7ImNlcnRpZmllZF9taW5fZW50cm9weV9wZXJfcm91bmQiOjAuNDk3NzExLCJjb25maWRlbmNlX3oiOjUuMCwiZXZpZGVuY2VfY2xhc3MiOiJTSU1VTEFURUQiLCJqb2JfaWQiOm51bGwsIm0zX2xvd2VyX2JvdW5kIjozLjgxODMwOSwibTNfcmF3IjozLjg1OTM3NSwicHJvdmlkZXIiOiJRdWFudGludXVtIFF1YW50dW0gT3JpZ2luIiwicmF3X2NvdW50c19zaGEyNTYiOiI3M2FhZDBiODVlZTI1M2Q4N2U5NzcwYzZkZjU3MjAzZmMwMzlhMzM0ODdhZjViYTg3MjJlNzg5ZTRlN2ZhNWNjIiwicmVjZWlwdF9zaGEyNTYiOiIwZjllNWEzZjZmOTVkNmVhMDcyNDE5NzA5MDNkZmE2MWU4MWE1YzI1YzM4ZDhlZDVhYzQ2MDc2ZWViZDIzNjJiIiwic2NoZW1hIjoiaW50ZXJzZWN0LXF1YW50dW0tb3JpZ2luLXJlY2VpcHQvdjEiLCJzZWVkX251bV9ieXRlcyI6NjQsInNlZWRfc2hhMjU2IjoiZmY1ZGI2MTE2MjkzZjc2ODhlMWRhZDNjOGQ4MmYwZTE5NDY1ZmI3N2I2NTNjZTQwZGMzN2JmZWQ2MTA1ODdjNiIsInNpZ25hdHVyZV9obWFjX3NoYTI1NiI6IjY3YmMwNmZhMWNmOGU1ZDM4N2VmMTQ4MTFiNDU3N2QwOGFhYTZiOWMxNTZkOWI3YWI0ZmE2YTgwMDZiNzAxODgifX0=",
+    "hw_receipt_ibm_arm": "eyJiYWNrZW5kX2lkIjoiaWJtX2ZleiIsImNhbGlicmF0aW9uX3NoYTI1NiI6ImRlODM1YzljNWQ1OTg5OGU5NDIwNzcwNTk5NjNlYTEyYzIwZDdkYWFkMGU3MTI4OTdhYjY2NDdlMWJlNjk0YmYiLCJldmlkZW5jZV9jbGFzcyI6IlNJTVVMQVRFRCIsImV4ZWN1dGlvbl9kdXJhdGlvbl9zZWMiOjAuMTQsImV4ZWN1dGlvbl9pZCI6InFleGVjLWJlYzhmNzJkZGI2NSIsIm5hdGl2ZV9nYXRlc2V0Ijoicnosc3gseCxjeixtZWFzdXJlLHJlc2V0Iiwibm9uY2UiOiIzMjA5MDlhZTMyNDY0M2VjYjQyMjhkOWNjODBiYWViZCIsInByb3ZpZGVyIjoiSUJNIFF1YW50dW0iLCJwcm92aWRlcl9qb2JfaWQiOm51bGwsInF1ZXVlX2R1cmF0aW9uX3NlYyI6MC4wNSwicmVjZWlwdF9pZCI6InFyZWMtMjljNGU5N2M3MjMwIiwicmVzdWx0X3NoYTI1NiI6IjRiNzEzNzNlODEzMmQ3YzlkMGQ2MDgyZGQ5NjBjYzdjZDcxN2I0MmU3NmI3NDQ0NzQwMGJhMjgyNmU0ZjY3OWUiLCJzaG90cyI6NDA5Niwic2lnbmF0dXJlX2htYWNfc2hhMjU2IjoiYzI4ODhlNzJjZDQ3M2RlZjUzMDhhZmE2ZTRhNjMzNmEwMTM1OWI2NTMxMjcxOTgxMTQ0NDFlM2QyNjIxODc1MSIsInRpbWVzdGFtcCI6IjIwMjYtMTEtMThUMTk6MjA6NDMuNTkyODM0KzAwOjAwIn0=",
+    "hw_receipt_quantinuum_arm": "eyJiYWNrZW5kX2lkIjoicXVhbnRpbnV1bV9oZWxpb3Nfc2VsZW5lIiwiY2FsaWJyYXRpb25fc2hhMjU2IjoiMzBiY2M2ZmViYmM1OTljMGM5MmRkNTJhZTlkOGQxMzA0NThjZmVlYTJjZTg4ZTVmOGI2OGI5NmNiNGEwNDg5YSIsImV2aWRlbmNlX2NsYXNzIjoiU0lNVUxBVEVEIiwiZXhlY3V0aW9uX2R1cmF0aW9uX3NlYyI6MC4xOCwiZXhlY3V0aW9uX2lkIjoicWV4ZWMtZDljYmU0YmEyZDlhIiwibmF0aXZlX2dhdGVzZXQiOiJSWixQaGFzZWRYLFpaUGhhc2UsWlpNYXgsTWVhc3VyZSxSZXNldCIsIm5vbmNlIjoiNmM0ODcxOTgyMzQ0NGIzZjhlODE1ZjE5MzVlY2U4MDgiLCJwcm92aWRlciI6IlF1YW50aW51dW0iLCJwcm92aWRlcl9qb2JfaWQiOm51bGwsInF1ZXVlX2R1cmF0aW9uX3NlYyI6MC4wMiwicmVjZWlwdF9pZCI6InFyZWMtNTFiMTg3YTU0MGJiIiwicmVzdWx0X3NoYTI1NiI6Ijg1NjY4M2QzNTY4N2Q4MmQ3NmMzOWU4NzczN2RhMGE2YmQ1OWEwNTc5MDgyYTVmMzBjOWZjMDM4NmMyODU0OTYiLCJzaG90cyI6NDA5Niwic2lnbmF0dXJlX2htYWNfc2hhMjU2IjoiNDYwMTAyOGE4MmYzMDMwMmNjMWE1MmVkN2I1MTAwZWU1NjgzNWExNmY0ZTUyOWI2NjYzOWNmNjZmY2YwNDFjZCIsInRpbWVzdGFtcCI6IjIwMjYtMTEtMThUMTk6MjA6NDMuNTkyOTI4KzAwOjAwIn0=",
+    "nexus_audit_trail": "W3siYWN0b3JfaWQiOiJ0aWVya3JlaXMucnVudGltZSIsImJsb2NrX2hhc2giOiI5YTFlZTNiOGMyN2YxNzg3N2ZkMzNlNWQxOGU4NTE5YmNkNGMyYTY2OTgyMmQ2OTUxYjU1NzE0OTE0ZmY2MzM1IiwiZXZlbnRfdHlwZSI6IlRJRVJLUkVJU19XT1JLRkxPV19TVEFSVEVEIiwiaW5kZXgiOjAsInBheWxvYWQiOnsiZXhlY3V0aW9uX2lkIjoic3ByaW50MTAtcmVsZWFzZS1ydW4tMDAxIiwiZ3JhcGhfc2hhMjU2IjoiNDFlZTk3NjM5Y2ZiYmYwN2JlYTg3ZjM1MzNkMjVkOWExZmQ3NDA3NmNkMmIyNzgyZTgxYTBlN2Y1Zjc4YThkMyIsImlucHV0cyI6eyJsb2dpY2FsXzJxX2dhdGVzIjoyMCwic2hvdHNfcGVyX3NldHRpbmciOjQwOTZ9LCJ3b3JrZmxvd19pZCI6InNwcmludDEwX2F1ZGl0YWJsZV9xdWFudHVtX3dvcmtmbG93In0sInBheWxvYWRfaGFzaCI6IjhmNGUyMmJhOGNlNjU2NmI4ZGMyZWQwY2Q4YTJiNGY4MjIwYjgyNzAzOWQ2NjEzMDkxNWVjZjZlYWM2MGQ1YTMiLCJwcmV2X2hhc2giOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwidGltZXN0YW1wIjoiMjAyNi0xMS0xOFQxOToyMDo0My41OTIxOTMrMDA6MDAifSx7ImFjdG9yX2lkIjoid29ya2VyOnF1YW50aW51dW1fd29ya2VyIiwiYmxvY2tfaGFzaCI6IjFiZjJmOWYzMmFiNGY3ZmRkNTgzNzg3NDRhYTQxNjRiNDNhZjYwNDMyOGJkMmZhOTc1ZmI4ZThhMjdkNTU5ZjciLCJldmVudF90eXBlIjoiVElFUktSRUlTX1RBU0tfQ09NUExFVEVEIiwiaW5kZXgiOjEsInBheWxvYWQiOnsiYXJ0aWZhY3RzX3NoYTI1NiI6IjZhOWQwNzY4ZjJiMjNiYTM4M2U4YmFhZmE4N2UwZTNkNWJhNjE1ZjJkMjIxODRmMTM0ZTA4NGVjNzUyNTIyNGQiLCJmdW5jdGlvbiI6ImNlcnRpZnlfbWVybWluX20zX3NlZWQiLCJub2RlX2lkIjoibWVybWluX2VudHJvcHkiLCJ3YXZlIjoxfSwicGF5bG9hZF9oYXNoIjoiMTkyMTQxZmMwZDM0NDVhNWM2MTBkOWVkZTNjZTRiYmQ1YTQ0NDBlN2Q3YTBkZDY2NmQ5ZWUwZGI4OGFjNzEwMyIsInByZXZfaGFzaCI6IjlhMWVlM2I4YzI3ZjE3ODc3ZmQzM2U1ZDE4ZTg1MTliY2Q0YzJhNjY5ODIyZDY5NTFiNTU3MTQ5MTRmZjYzMzUiLCJ0aW1lc3RhbXAiOiIyMDI2LTExLTE4VDE5OjIwOjQzLjU5MzIxNiswMDowMCJ9LHsiYWN0b3JfaWQiOiJ3b3JrZXI6cHl0a2V0X3dvcmtlciIsImJsb2NrX2hhc2giOiIzYTNhZTM1ZmJjNjM5Y2UwNDM0NmQ4NjY2NDgwYTk0NmZkYWE5MjQwNDJlNGM1MDljZWZjYzc0MDQyNWU0MmRmIiwiZXZlbnRfdHlwZSI6IlRJRVJLUkVJU19UQVNLX0NPTVBMRVRFRCIsImluZGV4IjoyLCJwYXlsb2FkIjp7ImFydGlmYWN0c19zaGEyNTYiOiJjMDJlYTJkNzNkZWNhMzMyY2ExNDJlZWEzZTY5MzE0MzIxNTNjOGYwYjczNjlmMTMyZWM4ZDRkMDU2ZjhjZmU3IiwiZnVuY3Rpb24iOiJjb21waWxlX2hpZXJhcmNoaWNhbF84cV90cmVlIiwibm9kZV9pZCI6InB5dGtldF9jb21waWxlIiwid2F2ZSI6MX0sInBheWxvYWRfaGFzaCI6ImFmODZkMDU0ODMxMGQ5MzhkYjI1ZWFmZmNiMGM3Zjk2MzA2ZTI2NmU1MjlmMzFkNmE3YTlmZGVhMzMzNDk5ZTAiLCJwcmV2X2hhc2giOiIxYmYyZjlmMzJhYjRmN2ZkZDU4Mzc4NzQ0YWE0MTY0YjQzYWY2MDQzMjhiZDJmYTk3NWZiOGU4YTI3ZDU1OWY3IiwidGltZXN0YW1wIjoiMjAyNi0xMS0xOFQxOToyMDo0My41OTMyNDIrMDA6MDAifSx7ImFjdG9yX2lkIjoid29ya2VyOmFlcl93b3JrZXIiLCJibG9ja19oYXNoIjoiOTI4NWZmMTM4NDI3MGVlNGZkYTVjNGRlYWViMWNjY2NmOGMyMDM2ODZlNGJiMzc5Mzk3MGZlMjA3YjM4NTdhMyIsImV2ZW50X3R5cGUiOiJUSUVSS1JFSVNfVEFTS19DT01QTEVURUQiLCJpbmRleCI6MywicGF5bG9hZCI6eyJhcnRpZmFjdHNfc2hhMjU2IjoiMzE0ZGY4YTA5NjVlNGZkNDY0MDhmMWE4MjhlNjczMzBjZjgwZDE1N2YzZjYyNzQxY2ZjNjE2Yjg4YjBlODljYyIsImZ1bmN0aW9uIjoiZXhlY3V0ZV9pYm1faGVyb25fYXJtIiwibm9kZV9pZCI6ImlibV9hcm0iLCJ3YXZlIjoyfSwicGF5bG9hZF9oYXNoIjoiMTk4ZTNlYWQwYTYwNmM1MjVlZDZjNmJmNWMxZWQyY2U5Nzc5N2FjN2JjY2QxZjIzNTBiN2IwNGRhNTU4M2I4YyIsInByZXZfaGFzaCI6IjNhM2FlMzVmYmM2MzljZTA0MzQ2ZDg2NjY0ODBhOTQ2ZmRhYTkyNDA0MmU0YzUwOWNlZmNjNzQwNDI1ZTQyZGYiLCJ0aW1lc3RhbXAiOiIyMDI2LTExLTE4VDE5OjIwOjQzLjU5MzI3OSswMDowMCJ9LHsiYWN0b3JfaWQiOiJ3b3JrZXI6Z3VwcHlfd29ya2VyIiwiYmxvY2tfaGFzaCI6IjQ0OWEyNmQwZTNkNzMxNmE0M2RlYjA5MDJhYWVmZGE5MTQ4NGI3Y2ZlMDYyZjM3ZmEzNmY2NTdhYWIyMzRlYmQiLCJldmVudF90eXBlIjoiVElFUktSRUlTX1RBU0tfQ09NUExFVEVEIiwiaW5kZXgiOjQsInBheWxvYWQiOnsiYXJ0aWZhY3RzX3NoYTI1NiI6ImE5MDE1YzAwY2Y1YTI3N2ViNjBlZmY5NTYzNGEyMDhiNWNlNGVkNWYwY2RiNzE2NzY2NGVkNzcxYmU3NjNiNjciLCJmdW5jdGlvbiI6ImV4ZWN1dGVfcXVhbnRpbnV1bV9zZWxlbmVfYXJtIiwibm9kZV9pZCI6InF1YW50aW51dW1fYXJtIiwid2F2ZSI6Mn0sInBheWxvYWRfaGFzaCI6IjE1ZDIyZThlMmM1NWJiYWZkZmZjNTNlZTI5NTZkMTQ1Njc1YWRkMGI5YTcwNDQxMWFmNjAzODI5MzFlM2ViMTMiLCJwcmV2X2hhc2giOiI5Mjg1ZmYxMzg0MjcwZWU0ZmRhNWM0ZGVhZWIxY2NjY2Y4YzIwMzY4NmU0YmIzNzkzOTcwZmUyMDdiMzg1N2EzIiwidGltZXN0YW1wIjoiMjAyNi0xMS0xOFQxOToyMDo0My41OTMzMTIrMDA6MDAifSx7ImFjdG9yX2lkIjoid29ya2VyOm5leHVzX3dvcmtlciIsImJsb2NrX2hhc2giOiJlNTUyYTRkOWMzNzVkOTIzNGE4MGUxMTUzZmRiNGQ0MDU5Y2Y0NDRmZTMwOTRhZWQwZWYxNjM5MzMxMjE1ZDZjIiwiZXZlbnRfdHlwZSI6IlRJRVJLUkVJU19UQVNLX0NPTVBMRVRFRCIsImluZGV4Ijo1LCJwYXlsb2FkIjp7ImFydGlmYWN0c19zaGEyNTYiOiIyMzhlNGE4YjVkMGVhMmYzMGU0NWRlZTRkMzA4YzY0ZWJjOGU3NmM1NTg4NzdjZTJmYTc1YTllNzAzNmM5MTk3IiwiZnVuY3Rpb24iOiJjb25zb2xpZGF0ZV9uZXh1c19jYXBzdWxlIiwibm9kZV9pZCI6Im5leHVzX2NvbnNvbGlkYXRlIiwid2F2ZSI6M30sInBheWxvYWRfaGFzaCI6IjZkMGEyZDkzYjkyYTU4NzFhYjIyY2ZlNjdmYWMyMTU0ZWE5NWEyMjFhM2YwMmQxZDRiOGEzMWE0YTU2ZmJjMzIiLCJwcmV2X2hhc2giOiI0NDlhMjZkMGUzZDczMTZhNDNkZWIwOTAyYWFlZmRhOTE0ODRiN2NmZTA2MmYzN2ZhMzZmNjU3YWFiMjM0ZWJkIiwidGltZXN0YW1wIjoiMjAyNi0xMS0xOFQxOToyMDo0My41OTMzNTgrMDA6MDAifSx7ImFjdG9yX2lkIjoidGllcmtyZWlzLnJ1bnRpbWUiLCJibG9ja19oYXNoIjoiMzI2MTZlZDBjOTI0MzI3OGVmYjljNjI2MGVmOWZkNzQxMGY0MTJjNmJhYmZhMDViMjlkN2RhOGM5NDNiM2NkZCIsImV2ZW50X3R5cGUiOiJUSUVSS1JFSVNfV09SS0ZMT1dfQ09NUExFVEVEIiwiaW5kZXgiOjYsInBheWxvYWQiOnsiZXhlY3V0aW9uX2lkIjoic3ByaW50MTAtcmVsZWFzZS1ydW4tMDAxIiwib3V0cHV0c19zaGEyNTYiOiJiNzM1MDM0ZmVhNTUyNDE0YzlmMWJkZGViYmM0NmI2ZTA2NmU5MmI2OTBiYmIzNzVkZDg5NTFhMjQxNzRlNWRiIiwic3RhdHVzIjoiQ09NUExFVEVEIiwid29ya2Zsb3dfaWQiOiJzcHJpbnQxMF9hdWRpdGFibGVfcXVhbnR1bV93b3JrZmxvdyJ9LCJwYXlsb2FkX2hhc2giOiIyYjM2YTRlZDliMjIwY2NiN2U4NjM4YTU4ZmRiNzM5NjZkMWI2ZWY3NDExNmIxYThmOTE1Zjg5ZmI0YTQ1ZjhiIiwicHJldl9oYXNoIjoiZTU1MmE0ZDljMzc1ZDkyMzRhODBlMTE1M2ZkYjRkNDA1OWNmNDQ0ZmUzMDk0YWVkMGVmMTYzOTMzMTIxNWQ2YyIsInRpbWVzdGFtcCI6IjIwMjYtMTEtMThUMTk6MjA6NDMuNTkzMzk4KzAwOjAwIn1d",
+    "result_ibm_arm": "eyJldmlkZW5jZV9jbGFzcyI6IlNJTVVMQVRFRCIsImV4ZWN1dGlvbl9yZWNlaXB0Ijp7ImJhY2tlbmRfaWQiOiJpYm1fZmV6IiwiY2FsaWJyYXRpb25fc2hhMjU2IjoiZGU4MzVjOWM1ZDU5ODk4ZTk0MjA3NzA1OTk2M2VhMTJjMjBkN2RhYWQwZTcxMjg5N2FiNjY0N2UxYmU2OTRiZiIsImV2aWRlbmNlX2NsYXNzIjoiU0lNVUxBVEVEIiwiZXhlY3V0aW9uX2R1cmF0aW9uX3NlYyI6MC4xNCwiZXhlY3V0aW9uX2lkIjoicWV4ZWMtYmVjOGY3MmRkYjY1IiwibmF0aXZlX2dhdGVzZXQiOiJyeixzeCx4LGN6LG1lYXN1cmUscmVzZXQiLCJub25jZSI6IjMyMDkwOWFlMzI0NjQzZWNiNDIyOGQ5Y2M4MGJhZWJkIiwicHJvdmlkZXIiOiJJQk0gUXVhbnR1bSIsInByb3ZpZGVyX2pvYl9pZCI6bnVsbCwicXVldWVfZHVyYXRpb25fc2VjIjowLjA1LCJyZWNlaXB0X2lkIjoicXJlYy0yOWM0ZTk3YzcyMzAiLCJyZXN1bHRfc2hhMjU2IjoiNGI3MTM3M2U4MTMyZDdjOWQwZDYwODJkZDk2MGNjN2NkNzE3YjQyZTc2Yjc0NDQ3NDAwYmEyODI2ZTRmNjc5ZSIsInNob3RzIjo0MDk2LCJzaWduYXR1cmVfaG1hY19zaGEyNTYiOiJjMjg4OGU3MmNkNDczZGVmNTMwOGFmYTZlNGE2MzM2YTAxMzU5YjY1MzEyNzE5ODExNDQ0MWUzZDI2MjE4NzUxIiwidGltZXN0YW1wIjoiMjAyNi0xMS0xOFQxOToyMDo0My41OTI4MzQrMDA6MDAifSwiaGFyZHdhcmUiOmZhbHNlLCJoZXJvbl9mX2pvaW50IjowLjYzMzQyMywiaGVyb25faXNhX2N6X2dhdGVzIjozMiwibWV0cmljcyI6eyJ0a3JfYWVyX3dvcmtlcl9maWRlbGl0eV9zZW5zb3Iud29ya2VyX2ZpZGVsaXR5IjowLjYzMzQyMywid29ya2VyX2ZpZGVsaXR5IjowLjYzMzQyM30sInJ1bnRpbWUiOiJxaXNraXRfYWVyX2hlcm9uX3IyX21vZGVsIiwic2NobWlkdF9udW1iZXJfZ2VfMyI6dHJ1ZX0=",
+    "result_mermin_entropy": "eyJtZXJtaW5fbTNfY2VydGlmaWNhdGlvbiI6eyJjZXJ0aWZpZWQiOnRydWUsImNlcnRpZmllZF9taW5fZW50cm9weV9wZXJfcm91bmQiOjAuNDk4NTA3LCJldmlkZW5jZV9jbGFzcyI6IlNJTVVMQVRFRCIsImhhcmR3YXJlIjpmYWxzZSwibTNfbG93ZXJfYm91bmQiOjMuODE5MDIzLCJtM19yYXciOjMuODYsIm0zX3N0ZF9lcnJvciI6MC4wMDgxOTUsInNlZWRfbnVtX2J5dGVzIjo2NCwic2VlZF9zaGEyNTYiOiJjNGE0NDZjOTQ2OTQyYzFjMWRhYTY3OWQ3YzBmNDlmNmIyZTYyZTg0OTFmMzdiMWIyN2UxODBkOTg4ZjgxM2MzIiwiel9zaWdtYV9hYm92ZV9jbGFzc2ljYWwiOjIyNi45NTl9LCJtZXJtaW5fbTNfbG93ZXJfYm91bmQiOjMuODE5MDIzLCJtZXJtaW5fc2VlZF9zaGEyNTYiOiJjNGE0NDZjOTQ2OTQyYzFjMWRhYTY3OWQ3YzBmNDlmNmIyZTYyZTg0OTFmMzdiMWIyN2UxODBkOTg4ZjgxM2MzIiwibWV0cmljcyI6eyJ0a3JfcXVhbnRpbnV1bV93b3JrZXJfZmlkZWxpdHlfc2Vuc29yLndvcmtlcl9maWRlbGl0eSI6MC45NjUsIndvcmtlcl9maWRlbGl0eSI6MC45NjV9LCJuZXh1c193b3JrZmxvd19wYWNrYWdlZCI6dHJ1ZSwicXVhbnR1bV9vcmlnaW5fYnVuZGxlIjp7ImpvYl9pZCI6bnVsbCwicHJvdmlkZXIiOiJRdWFudGludXVtIFF1YW50dW0gT3JpZ2luIiwicmF3X2NvdW50cyI6eyJYWFgiOnsiMDAwIjoxMDA2LCIwMDEiOjE4LCIwMTAiOjE4LCIwMTEiOjEwMDYsIjEwMCI6MTgsIjEwMSI6MTAwNiwiMTEwIjoxMDA2LCIxMTEiOjE4fSwiWFlZIjp7IjAwMCI6MTgsIjAwMSI6MTAwNiwiMDEwIjoxMDA2LCIwMTEiOjE4LCIxMDAiOjEwMDYsIjEwMSI6MTgsIjExMCI6MTgsIjExMSI6MTAwNn0sIllYWSI6eyIwMDAiOjE4LCIwMDEiOjEwMDYsIjAxMCI6MTAwNiwiMDExIjoxOCwiMTAwIjoxMDA2LCIxMDEiOjE4LCIxMTAiOjE4LCIxMTEiOjEwMDZ9LCJZWVgiOnsiMDAwIjoxOCwiMDAxIjoxMDA2LCIwMTAiOjEwMDYsIjAxMSI6MTgsIjEwMCI6MTAwNiwiMTAxIjoxOCwiMTEwIjoxOCwiMTExIjoxMDA2fX0sInJlY2VpcHQiOnsiY2VydGlmaWVkX21pbl9lbnRyb3B5X3Blcl9yb3VuZCI6MC40OTc3MTEsImNvbmZpZGVuY2VfeiI6NS4wLCJldmlkZW5jZV9jbGFzcyI6IlNJTVVMQVRFRCIsImpvYl9pZCI6bnVsbCwibTNfbG93ZXJfYm91bmQiOjMuODE4MzA5LCJtM19yYXciOjMuODU5Mzc1LCJwcm92aWRlciI6IlF1YW50aW51dW0gUXVhbnR1bSBPcmlnaW4iLCJyYXdfY291bnRzX3NoYTI1NiI6IjczYWFkMGI4NWVlMjUzZDg3ZTk3NzBjNmRmNTcyMDNmYzAzOWEzMzQ4N2FmNWJhODcyMmU3ODllNGU3ZmE1Y2MiLCJyZWNlaXB0X3NoYTI1NiI6IjBmOWU1YTNmNmY5NWQ2ZWEwNzI0MTk3MDkwM2RmYTYxZTgxYTVjMjVjMzhkOGVkNWFjNDYwNzZlZWJkMjM2MmIiLCJzY2hlbWEiOiJpbnRlcnNlY3QtcXVhbnR1bS1vcmlnaW4tcmVjZWlwdC92MSIsInNlZWRfbnVtX2J5dGVzIjo2NCwic2VlZF9zaGEyNTYiOiJmZjVkYjYxMTYyOTNmNzY4OGUxZGFkM2M4ZDgyZjBlMTk0NjVmYjc3YjY1M2NlNDBkYzM3YmZlZDYxMDU4N2M2Iiwic2lnbmF0dXJlX2htYWNfc2hhMjU2IjoiNjdiYzA2ZmExY2Y4ZTVkMzg3ZWYxNDgxMWI0NTc3ZDA4YWFhNmI5YzE1NmQ5YjdhYjRmYTZhODAwNmI3MDE4OCJ9fX0=",
+    "result_nexus_consolidate": "eyJtZXJtaW5fbTNfY2VydGlmaWNhdGlvbiI6eyJjZXJ0aWZpZWQiOnRydWUsImNlcnRpZmllZF9taW5fZW50cm9weV9wZXJfcm91bmQiOjAuNDk4NTA3LCJldmlkZW5jZV9jbGFzcyI6IlNJTVVMQVRFRCIsImhhcmR3YXJlIjpmYWxzZSwibTNfbG93ZXJfYm91bmQiOjMuODE5MDIzLCJtM19yYXciOjMuODYsIm0zX3N0ZF9lcnJvciI6MC4wMDgxOTUsInNlZWRfbnVtX2J5dGVzIjo2NCwic2VlZF9zaGEyNTYiOiJjNGE0NDZjOTQ2OTQyYzFjMWRhYTY3OWQ3YzBmNDlmNmIyZTYyZTg0OTFmMzdiMWIyN2UxODBkOTg4ZjgxM2MzIiwiel9zaWdtYV9hYm92ZV9jbGFzc2ljYWwiOjIyNi45NTl9LCJtZXJtaW5fbTNfbG93ZXJfYm91bmQiOjMuODE5MDIzLCJtZXJtaW5fc2VlZF9zaGEyNTYiOiJjNGE0NDZjOTQ2OTQyYzFjMWRhYTY3OWQ3YzBmNDlmNmIyZTYyZTg0OTFmMzdiMWIyN2UxODBkOTg4ZjgxM2MzIiwibWV0cmljcyI6eyJ0a3JfbmV4dXNfd29ya2VyX2ZpZGVsaXR5X3NlbnNvci53b3JrZXJfZmlkZWxpdHkiOjAuOTY1LCJ3b3JrZXJfZmlkZWxpdHkiOjAuOTY1fSwibmV4dXNfd29ya2Zsb3dfcGFja2FnZWQiOnRydWUsInF1YW50dW1fb3JpZ2luX2J1bmRsZSI6eyJqb2JfaWQiOm51bGwsInByb3ZpZGVyIjoiUXVhbnRpbnV1bSBRdWFudHVtIE9yaWdpbiIsInJhd19jb3VudHMiOnsiWFhYIjp7IjAwMCI6MTAwNiwiMDAxIjoxOCwiMDEwIjoxOCwiMDExIjoxMDA2LCIxMDAiOjE4LCIxMDEiOjEwMDYsIjExMCI6MTAwNiwiMTExIjoxOH0sIlhZWSI6eyIwMDAiOjE4LCIwMDEiOjEwMDYsIjAxMCI6MTAwNiwiMDExIjoxOCwiMTAwIjoxMDA2LCIxMDEiOjE4LCIxMTAiOjE4LCIxMTEiOjEwMDZ9LCJZWFkiOnsiMDAwIjoxOCwiMDAxIjoxMDA2LCIwMTAiOjEwMDYsIjAxMSI6MTgsIjEwMCI6MTAwNiwiMTAxIjoxOCwiMTEwIjoxOCwiMTExIjoxMDA2fSwiWVlYIjp7IjAwMCI6MTgsIjAwMSI6MTAwNiwiMDEwIjoxMDA2LCIwMTEiOjE4LCIxMDAiOjEwMDYsIjEwMSI6MTgsIjExMCI6MTgsIjExMSI6MTAwNn19LCJyZWNlaXB0Ijp7ImNlcnRpZmllZF9taW5fZW50cm9weV9wZXJfcm91bmQiOjAuNDk3NzExLCJjb25maWRlbmNlX3oiOjUuMCwiZXZpZGVuY2VfY2xhc3MiOiJTSU1VTEFURUQiLCJqb2JfaWQiOm51bGwsIm0zX2xvd2VyX2JvdW5kIjozLjgxODMwOSwibTNfcmF3IjozLjg1OTM3NSwicHJvdmlkZXIiOiJRdWFudGludXVtIFF1YW50dW0gT3JpZ2luIiwicmF3X2NvdW50c19zaGEyNTYiOiI3M2FhZDBiODVlZTI1M2Q4N2U5NzcwYzZkZjU3MjAzZmMwMzlhMzM0ODdhZjViYTg3MjJlNzg5ZTRlN2ZhNWNjIiwicmVjZWlwdF9zaGEyNTYiOiIwZjllNWEzZjZmOTVkNmVhMDcyNDE5NzA5MDNkZmE2MWU4MWE1YzI1YzM4ZDhlZDVhYzQ2MDc2ZWViZDIzNjJiIiwic2NoZW1hIjoiaW50ZXJzZWN0LXF1YW50dW0tb3JpZ2luLXJlY2VpcHQvdjEiLCJzZWVkX251bV9ieXRlcyI6NjQsInNlZWRfc2hhMjU2IjoiZmY1ZGI2MTE2MjkzZjc2ODhlMWRhZDNjOGQ4MmYwZTE5NDY1ZmI3N2I2NTNjZTQwZGMzN2JmZWQ2MTA1ODdjNiIsInNpZ25hdHVyZV9obWFjX3NoYTI1NiI6IjY3YmMwNmZhMWNmOGU1ZDM4N2VmMTQ4MTFiNDU3N2QwOGFhYTZiOWMxNTZkOWI3YWI0ZmE2YTgwMDZiNzAxODgifX19",
+    "result_quantinuum_arm": "eyJldmlkZW5jZV9jbGFzcyI6IlNJTVVMQVRFRCIsImV4ZWN1dGlvbl9yZWNlaXB0Ijp7ImJhY2tlbmRfaWQiOiJxdWFudGludXVtX2hlbGlvc19zZWxlbmUiLCJjYWxpYnJhdGlvbl9zaGEyNTYiOiIzMGJjYzZmZWJiYzU5OWMwYzkyZGQ1MmFlOWQ4ZDEzMDQ1OGNmZWVhMmNlODhlNWY4YjY4Yjk2Y2I0YTA0ODlhIiwiZXZpZGVuY2VfY2xhc3MiOiJTSU1VTEFURUQiLCJleGVjdXRpb25fZHVyYXRpb25fc2VjIjowLjE4LCJleGVjdXRpb25faWQiOiJxZXhlYy1kOWNiZTRiYTJkOWEiLCJuYXRpdmVfZ2F0ZXNldCI6IlJaLFBoYXNlZFgsWlpQaGFzZSxaWk1heCxNZWFzdXJlLFJlc2V0Iiwibm9uY2UiOiI2YzQ4NzE5ODIzNDQ0YjNmOGU4MTVmMTkzNWVjZTgwOCIsInByb3ZpZGVyIjoiUXVhbnRpbnV1bSIsInByb3ZpZGVyX2pvYl9pZCI6bnVsbCwicXVldWVfZHVyYXRpb25fc2VjIjowLjAyLCJyZWNlaXB0X2lkIjoicXJlYy01MWIxODdhNTQwYmIiLCJyZXN1bHRfc2hhMjU2IjoiODU2NjgzZDM1Njg3ZDgyZDc2YzM5ZTg3NzM3ZGEwYTZiZDU5YTA1NzkwODJhNWYzMGM5ZmMwMzg2YzI4NTQ5NiIsInNob3RzIjo0MDk2LCJzaWduYXR1cmVfaG1hY19zaGEyNTYiOiI0NjAxMDI4YTgyZjMwMzAyY2MxYTUyZWQ3YjUxMDBlZTU2ODM1YTE2ZjRlNTI5YjY2NjM5Y2Y2NmZjZjA0MWNkIiwidGltZXN0YW1wIjoiMjAyNi0xMS0xOFQxOToyMDo0My41OTI5MjgrMDA6MDAifSwiaGFyZHdhcmUiOmZhbHNlLCJtZXRyaWNzIjp7InRrcl9ndXBweV93b3JrZXJfZmlkZWxpdHlfc2Vuc29yLndvcmtlcl9maWRlbGl0eSI6MC45ODQzMTgsIndvcmtlcl9maWRlbGl0eSI6MC45ODQzMTh9LCJydW50aW1lIjoiZ3VwcHlfc2VsZW5lX2VtdWxhdG9yIiwic2NobWlkdF9udW1iZXJfZ2VfMyI6dHJ1ZSwic2VsZW5lX2Zfam9pbnQiOjAuOTg0MzE4LCJ2b2xsYnJlY2h0X3dlcm5lcl9lZl9ndF8xZWJpdCI6dHJ1ZX0=",
+    "workflow_inputs": "eyJsb2dpY2FsXzJxX2dhdGVzIjoyMCwic2hvdHNfcGVyX3NldHRpbmciOjQwOTZ9"
+  },
+  "artifact_manifest": {
+    "artifacts": {
+      "calibration_ibm": {
+        "artifact_id": "calibration_ibm",
+        "creation_timestamp": "2026-11-18T19:20:43.592255+00:00",
+        "creator_node": "contract.ibm",
+        "kind": "calibration_file",
+        "media_type": "application/json",
+        "metadata": {},
+        "name": "IBM Heron r2 Calibration Snapshot",
+        "sha256": "de835c9c5d59898e942077059963ea12c20d7daad0e712897ab6647e1be694bf",
+        "versions": [
+          {
+            "creation_timestamp": "2026-11-18T19:20:43.592255+00:00",
+            "creator_node": "contract.ibm",
+            "media_type": "application/json",
+            "metadata": {},
+            "sha256": "de835c9c5d59898e942077059963ea12c20d7daad0e712897ab6647e1be694bf",
+            "size_bytes": 102,
+            "version": 1,
+            "workflow_wave": 0
+          }
+        ],
+        "workflow_wave": 0
+      },
+      "calibration_quantinuum": {
+        "artifact_id": "calibration_quantinuum",
+        "creation_timestamp": "2026-11-18T19:20:43.592244+00:00",
+        "creator_node": "contract.quantinuum",
+        "kind": "calibration_file",
+        "media_type": "application/json",
+        "metadata": {},
+        "name": "Quantinuum Calibration Snapshot",
+        "sha256": "30bcc6febbc599c0c92dd52ae9d8d130458cfeea2ce88e5f8b68b96cb4a0489a",
+        "versions": [
+          {
+            "creation_timestamp": "2026-11-18T19:20:43.592244+00:00",
+            "creator_node": "contract.quantinuum",
+            "media_type": "application/json",
+            "metadata": {},
+            "sha256": "30bcc6febbc599c0c92dd52ae9d8d130458cfeea2ce88e5f8b68b96cb4a0489a",
+            "size_bytes": 143,
+            "version": 1,
+            "workflow_wave": 0
+          }
+        ],
+        "workflow_wave": 0
+      },
+      "circuit_pytket_compile": {
+        "artifact_id": "circuit_pytket_compile",
+        "creation_timestamp": "2026-11-18T19:20:43.593233+00:00",
+        "creator_node": "pytket_compile",
+        "kind": "compiled_circuit",
+        "media_type": "application/json",
+        "metadata": {},
+        "name": "Compiled Circuit (pytket_compile)",
+        "sha256": "c02ea2d73deca332ca142eea3e6931432153c8f0b7369f132ec8d4d056f8cfe7",
+        "versions": [
+          {
+            "creation_timestamp": "2026-11-18T19:20:43.593233+00:00",
+            "creator_node": "pytket_compile",
+            "media_type": "application/json",
+            "metadata": {},
+            "sha256": "c02ea2d73deca332ca142eea3e6931432153c8f0b7369f132ec8d4d056f8cfe7",
+            "size_bytes": 186,
+            "version": 1,
+            "workflow_wave": 1
+          }
+        ],
+        "workflow_wave": 1
+      },
+      "entropy_receipt_mermin_entropy": {
+        "artifact_id": "entropy_receipt_mermin_entropy",
+        "creation_timestamp": "2026-11-18T19:20:43.593197+00:00",
+        "creator_node": "mermin_entropy",
+        "kind": "receipt",
+        "media_type": "application/json",
+        "metadata": {},
+        "name": "Quantum Origin Mermin-M3 Receipt (mermin_entropy)",
+        "sha256": "7feef290db952b2193b2a7d658ba2611f23b1f37b2e3a395906d47176082e4e8",
+        "versions": [
+          {
+            "creation_timestamp": "2026-11-18T19:20:43.593197+00:00",
+            "creator_node": "mermin_entropy",
+            "media_type": "application/json",
+            "metadata": {},
+            "sha256": "7feef290db952b2193b2a7d658ba2611f23b1f37b2e3a395906d47176082e4e8",
+            "size_bytes": 1031,
+            "version": 1,
+            "workflow_wave": 1
+          }
+        ],
+        "workflow_wave": 1
+      },
+      "entropy_receipt_nexus_consolidate": {
+        "artifact_id": "entropy_receipt_nexus_consolidate",
+        "creation_timestamp": "2026-11-18T19:20:43.593344+00:00",
+        "creator_node": "nexus_consolidate",
+        "kind": "receipt",
+        "media_type": "application/json",
+        "metadata": {},
+        "name": "Quantum Origin Mermin-M3 Receipt (nexus_consolidate)",
+        "sha256": "7feef290db952b2193b2a7d658ba2611f23b1f37b2e3a395906d47176082e4e8",
+        "versions": [
+          {
+            "creation_timestamp": "2026-11-18T19:20:43.593344+00:00",
+            "creator_node": "nexus_consolidate",
+            "media_type": "application/json",
+            "metadata": {},
+            "sha256": "7feef290db952b2193b2a7d658ba2611f23b1f37b2e3a395906d47176082e4e8",
+            "size_bytes": 1031,
+            "version": 1,
+            "workflow_wave": 3
+          }
+        ],
+        "workflow_wave": 3
+      },
+      "hw_receipt_ibm_arm": {
+        "artifact_id": "hw_receipt_ibm_arm",
+        "creation_timestamp": "2026-11-18T19:20:43.593269+00:00",
+        "creator_node": "ibm_arm",
+        "kind": "receipt",
+        "media_type": "application/json",
+        "metadata": {},
+        "name": "Hardware Execution Receipt (ibm_arm)",
+        "sha256": "d4a89c52711b7b4635bcb2c2232ee72ada65db7edfcd683b150702a2e8b3949f",
+        "versions": [
+          {
+            "creation_timestamp": "2026-11-18T19:20:43.593269+00:00",
+            "creator_node": "ibm_arm",
+            "media_type": "application/json",
+            "metadata": {},
+            "sha256": "d4a89c52711b7b4635bcb2c2232ee72ada65db7edfcd683b150702a2e8b3949f",
+            "size_bytes": 635,
+            "version": 1,
+            "workflow_wave": 2
+          }
+        ],
+        "workflow_wave": 2
+      },
+      "hw_receipt_quantinuum_arm": {
+        "artifact_id": "hw_receipt_quantinuum_arm",
+        "creation_timestamp": "2026-11-18T19:20:43.593302+00:00",
+        "creator_node": "quantinuum_arm",
+        "kind": "receipt",
+        "media_type": "application/json",
+        "metadata": {},
+        "name": "Hardware Execution Receipt (quantinuum_arm)",
+        "sha256": "aab7654ddd60fc31165c29f6e335406a70690ef55e649c2af2be6a5f01a0c361",
+        "versions": [
+          {
+            "creation_timestamp": "2026-11-18T19:20:43.593302+00:00",
+            "creator_node": "quantinuum_arm",
+            "media_type": "application/json",
+            "metadata": {},
+            "sha256": "aab7654ddd60fc31165c29f6e335406a70690ef55e649c2af2be6a5f01a0c361",
+            "size_bytes": 665,
+            "version": 1,
+            "workflow_wave": 2
+          }
+        ],
+        "workflow_wave": 2
+      },
+      "nexus_audit_trail": {
+        "artifact_id": "nexus_audit_trail",
+        "creation_timestamp": "2026-11-18T19:20:43.593424+00:00",
+        "creator_node": "tierkreis.runtime",
+        "kind": "audit_trail",
+        "media_type": "application/json",
+        "metadata": {},
+        "name": "Nexus Tamper-Evident Audit Trail",
+        "sha256": "b5e31e16b8915433245c7c70d65041cd11e7fcb30a77d64eaf9861f447cc8d51",
+        "versions": [
+          {
+            "creation_timestamp": "2026-11-18T19:20:43.593424+00:00",
+            "creator_node": "tierkreis.runtime",
+            "media_type": "application/json",
+            "metadata": {},
+            "sha256": "b5e31e16b8915433245c7c70d65041cd11e7fcb30a77d64eaf9861f447cc8d51",
+            "size_bytes": 3936,
+            "version": 1,
+            "workflow_wave": 3
+          }
+        ],
+        "workflow_wave": 3
+      },
+      "result_ibm_arm": {
+        "artifact_id": "result_ibm_arm",
+        "creation_timestamp": "2026-11-18T19:20:43.593259+00:00",
+        "creator_node": "ibm_arm",
+        "kind": "measurement_result",
+        "media_type": "application/json",
+        "metadata": {},
+        "name": "Task Output (ibm_arm)",
+        "sha256": "314df8a0965e4fd46408f1a828e67330cf80d157f3f62741cfc616b88b0e89cc",
+        "versions": [
+          {
+            "creation_timestamp": "2026-11-18T19:20:43.593259+00:00",
+            "creator_node": "ibm_arm",
+            "media_type": "application/json",
+            "metadata": {},
+            "sha256": "314df8a0965e4fd46408f1a828e67330cf80d157f3f62741cfc616b88b0e89cc",
+            "size_bytes": 914,
+            "version": 1,
+            "workflow_wave": 2
+          }
+        ],
+        "workflow_wave": 2
+      },
+      "result_mermin_entropy": {
+        "artifact_id": "result_mermin_entropy",
+        "creation_timestamp": "2026-11-18T19:20:43.593180+00:00",
+        "creator_node": "mermin_entropy",
+        "kind": "measurement_result",
+        "media_type": "application/json",
+        "metadata": {},
+        "name": "Task Output (mermin_entropy)",
+        "sha256": "6a9d0768f2b23ba383e8baafa87e0e3d5ba615f2d22184f134e084ec7525224d",
+        "versions": [
+          {
+            "creation_timestamp": "2026-11-18T19:20:43.593180+00:00",
+            "creator_node": "mermin_entropy",
+            "media_type": "application/json",
+            "metadata": {},
+            "sha256": "6a9d0768f2b23ba383e8baafa87e0e3d5ba615f2d22184f134e084ec7525224d",
+            "size_bytes": 1640,
+            "version": 1,
+            "workflow_wave": 1
+          }
+        ],
+        "workflow_wave": 1
+      },
+      "result_nexus_consolidate": {
+        "artifact_id": "result_nexus_consolidate",
+        "creation_timestamp": "2026-11-18T19:20:43.593332+00:00",
+        "creator_node": "nexus_consolidate",
+        "kind": "measurement_result",
+        "media_type": "application/json",
+        "metadata": {},
+        "name": "Task Output (nexus_consolidate)",
+        "sha256": "238e4a8b5d0ea2f30e45dee4d308c64ebc8e76c558877ce2fa75a9e7036c9197",
+        "versions": [
+          {
+            "creation_timestamp": "2026-11-18T19:20:43.593332+00:00",
+            "creator_node": "nexus_consolidate",
+            "media_type": "application/json",
+            "metadata": {},
+            "sha256": "238e4a8b5d0ea2f30e45dee4d308c64ebc8e76c558877ce2fa75a9e7036c9197",
+            "size_bytes": 1635,
+            "version": 1,
+            "workflow_wave": 3
+          }
+        ],
+        "workflow_wave": 3
+      },
+      "result_quantinuum_arm": {
+        "artifact_id": "result_quantinuum_arm",
+        "creation_timestamp": "2026-11-18T19:20:43.593294+00:00",
+        "creator_node": "quantinuum_arm",
+        "kind": "measurement_result",
+        "media_type": "application/json",
+        "metadata": {},
+        "name": "Task Output (quantinuum_arm)",
+        "sha256": "a9015c00cf5a277eb60eff95634a208b5ce4ed5f0cdb7167664ed771be763b67",
+        "versions": [
+          {
+            "creation_timestamp": "2026-11-18T19:20:43.593294+00:00",
+            "creator_node": "quantinuum_arm",
+            "media_type": "application/json",
+            "metadata": {},
+            "sha256": "a9015c00cf5a277eb60eff95634a208b5ce4ed5f0cdb7167664ed771be763b67",
+            "size_bytes": 956,
+            "version": 1,
+            "workflow_wave": 2
+          }
+        ],
+        "workflow_wave": 2
+      },
+      "workflow_inputs": {
+        "artifact_id": "workflow_inputs",
+        "creation_timestamp": "2026-11-18T19:20:43.592226+00:00",
+        "creator_node": "__inputs__",
+        "kind": "input_dataset",
+        "media_type": "application/json",
+        "metadata": {},
+        "name": "Tierkreis Workflow Inputs",
+        "sha256": "551fd1e819bd7b391eeaf34159ceba5170dd019a62fd489900a9288074802dd9",
+        "versions": [
+          {
+            "creation_timestamp": "2026-11-18T19:20:43.592226+00:00",
+            "creator_node": "__inputs__",
+            "media_type": "application/json",
+            "metadata": {},
+            "sha256": "551fd1e819bd7b391eeaf34159ceba5170dd019a62fd489900a9288074802dd9",
+            "size_bytes": 48,
+            "version": 1,
+            "workflow_wave": 0
+          }
+        ],
+        "workflow_wave": 0
+      }
+    },
+    "created_at": "2026-11-18T19:20:43.593431+00:00",
+    "execution_id": "sprint10-release-run-001",
+    "manifest_id": "manifest-3d50db9683d5",
+    "manifest_sha256": "a8397a6dcaed189bc9690490113b0d1b67c23bb30a5d9b9daad04921e35cf99d",
+    "workflow_id": "sprint10_auditable_quantum_workflow"
+  },
+  "capsule_id": "capsule-sprint10-release-001",
+  "capsule_sha256": "8132c43799bf19b7e05412e89ae441efc260b36e4975c4fc0ba79edae3b775fc",
+  "created_at": "2026-11-18T19:20:43.593847+00:00",
+  "entropy_receipts": [
+    {
+      "job_id": null,
+      "provider": "Quantinuum Quantum Origin",
+      "raw_counts": {
+        "XXX": {
+          "000": 1006,
+          "001": 18,
+          "010": 18,
+          "011": 1006,
+          "100": 18,
+          "101": 1006,
+          "110": 1006,
+          "111": 18
+        },
+        "XYY": {
+          "000": 18,
+          "001": 1006,
+          "010": 1006,
+          "011": 18,
+          "100": 1006,
+          "101": 18,
+          "110": 18,
+          "111": 1006
+        },
+        "YXY": {
+          "000": 18,
+          "001": 1006,
+          "010": 1006,
+          "011": 18,
+          "100": 1006,
+          "101": 18,
+          "110": 18,
+          "111": 1006
+        },
+        "YYX": {
+          "000": 18,
+          "001": 1006,
+          "010": 1006,
+          "011": 18,
+          "100": 1006,
+          "101": 18,
+          "110": 18,
+          "111": 1006
+        }
+      },
+      "receipt": {
+        "certified_min_entropy_per_round": 0.497711,
+        "confidence_z": 5.0,
+        "evidence_class": "SIMULATED",
+        "job_id": null,
+        "m3_lower_bound": 3.818309,
+        "m3_raw": 3.859375,
+        "provider": "Quantinuum Quantum Origin",
+        "raw_counts_sha256": "73aad0b85ee253d87e9770c6df57203fc039a33487af5ba8722e789e4e7fa5cc",
+        "receipt_sha256": "0f9e5a3f6f95d6ea07241970903dfa61e81a5c25c38d8ed5ac46076eebd2362b",
+        "schema": "intersect-quantum-origin-receipt/v1",
+        "seed_num_bytes": 64,
+        "seed_sha256": "ff5db6116293f7688e1dad3c8d82f0e19465fb77b653ce40dc37bfed610587c6",
+        "signature_hmac_sha256": "67bc06fa1cf8e5d387ef14811b4577d08aaa6b9c156d9b7ab4fa6a8006b70188"
+      }
+    },
+    {
+      "job_id": null,
+      "provider": "Quantinuum Quantum Origin",
+      "raw_counts": {
+        "XXX": {
+          "000": 1006,
+          "001": 18,
+          "010": 18,
+          "011": 1006,
+          "100": 18,
+          "101": 1006,
+          "110": 1006,
+          "111": 18
+        },
+        "XYY": {
+          "000": 18,
+          "001": 1006,
+          "010": 1006,
+          "011": 18,
+          "100": 1006,
+          "101": 18,
+          "110": 18,
+          "111": 1006
+        },
+        "YXY": {
+          "000": 18,
+          "001": 1006,
+          "010": 1006,
+          "011": 18,
+          "100": 1006,
+          "101": 18,
+          "110": 18,
+          "111": 1006
+        },
+        "YYX": {
+          "000": 18,
+          "001": 1006,
+          "010": 1006,
+          "011": 18,
+          "100": 1006,
+          "101": 18,
+          "110": 18,
+          "111": 1006
+        }
+      },
+      "receipt": {
+        "certified_min_entropy_per_round": 0.497711,
+        "confidence_z": 5.0,
+        "evidence_class": "SIMULATED",
+        "job_id": null,
+        "m3_lower_bound": 3.818309,
+        "m3_raw": 3.859375,
+        "provider": "Quantinuum Quantum Origin",
+        "raw_counts_sha256": "73aad0b85ee253d87e9770c6df57203fc039a33487af5ba8722e789e4e7fa5cc",
+        "receipt_sha256": "0f9e5a3f6f95d6ea07241970903dfa61e81a5c25c38d8ed5ac46076eebd2362b",
+        "schema": "intersect-quantum-origin-receipt/v1",
+        "seed_num_bytes": 64,
+        "seed_sha256": "ff5db6116293f7688e1dad3c8d82f0e19465fb77b653ce40dc37bfed610587c6",
+        "signature_hmac_sha256": "67bc06fa1cf8e5d387ef14811b4577d08aaa6b9c156d9b7ab4fa6a8006b70188"
+      }
+    }
+  ],
+  "execution_id": "sprint10-release-run-001",
+  "hardware_receipts": [
+    {
+      "backend_id": "ibm_fez",
+      "calibration_sha256": "de835c9c5d59898e942077059963ea12c20d7daad0e712897ab6647e1be694bf",
+      "evidence_class": "SIMULATED",
+      "execution_duration_sec": 0.14,
+      "execution_id": "qexec-bec8f72ddb65",
+      "native_gateset": "rz,sx,x,cz,measure,reset",
+      "nonce": "320909ae324643ecb4228d9cc80baebd",
+      "provider": "IBM Quantum",
+      "provider_job_id": null,
+      "queue_duration_sec": 0.05,
+      "receipt_id": "qrec-29c4e97c7230",
+      "result_sha256": "4b71373e8132d7c9d0d6082dd960cc7cd717b42e76b74447400ba2826e4f679e",
+      "shots": 4096,
+      "signature_hmac_sha256": "c2888e72cd473def5308afa6e4a6336a01359b653127198114441e3d26218751",
+      "timestamp": "2026-11-18T19:20:43.592834+00:00"
+    },
+    {
+      "backend_id": "quantinuum_helios_selene",
+      "calibration_sha256": "30bcc6febbc599c0c92dd52ae9d8d130458cfeea2ce88e5f8b68b96cb4a0489a",
+      "evidence_class": "SIMULATED",
+      "execution_duration_sec": 0.18,
+      "execution_id": "qexec-d9cbe4ba2d9a",
+      "native_gateset": "RZ,PhasedX,ZZPhase,ZZMax,Measure,Reset",
+      "nonce": "6c48719823444b3f8e815f1935ece808",
+      "provider": "Quantinuum",
+      "provider_job_id": null,
+      "queue_duration_sec": 0.02,
+      "receipt_id": "qrec-51b187a540bb",
+      "result_sha256": "856683d35687d82d76c39e87737da0a6bd59a0579082a5f30c9fc0386c285496",
+      "shots": 4096,
+      "signature_hmac_sha256": "4601028a82f30302cc1a52ed7b5100ee56835a16f4e529b66639cf66fcf041cd",
+      "timestamp": "2026-11-18T19:20:43.592928+00:00"
+    }
+  ],
+  "inputs": {
+    "logical_2q_gates": 20,
+    "shots_per_setting": 4096
+  },
+  "nexus_audit_chain": [
+    {
+      "actor_id": "tierkreis.runtime",
+      "block_hash": "9a1ee3b8c27f17877fd33e5d18e8519bcd4c2a669822d6951b55714914ff6335",
+      "event_type": "TIERKREIS_WORKFLOW_STARTED",
+      "index": 0,
+      "payload": {
+        "execution_id": "sprint10-release-run-001",
+        "graph_sha256": "41ee97639cfbbf07bea87f3533d25d9a1fd74076cd2b2782e81a0e7f5f78a8d3",
+        "inputs": {
+          "logical_2q_gates": 20,
+          "shots_per_setting": 4096
+        },
+        "workflow_id": "sprint10_auditable_quantum_workflow"
+      },
+      "payload_hash": "8f4e22ba8ce6566b8dc2ed0cd8a2b4f8220b827039d66130915ecf6eac60d5a3",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "timestamp": "2026-11-18T19:20:43.592193+00:00"
+    },
+    {
+      "actor_id": "worker:quantinuum_worker",
+      "block_hash": "1bf2f9f32ab4f7fdd58378744aa4164b43af604328bd2fa975fb8e8a27d559f7",
+      "event_type": "TIERKREIS_TASK_COMPLETED",
+      "index": 1,
+      "payload": {
+        "artifacts_sha256": "6a9d0768f2b23ba383e8baafa87e0e3d5ba615f2d22184f134e084ec7525224d",
+        "function": "certify_mermin_m3_seed",
+        "node_id": "mermin_entropy",
+        "wave": 1
+      },
+      "payload_hash": "192141fc0d3445a5c610d9ede3ce4bbd5a4440e7d7a0dd666d9ee0db88ac7103",
+      "prev_hash": "9a1ee3b8c27f17877fd33e5d18e8519bcd4c2a669822d6951b55714914ff6335",
+      "timestamp": "2026-11-18T19:20:43.593216+00:00"
+    },
+    {
+      "actor_id": "worker:pytket_worker",
+      "block_hash": "3a3ae35fbc639ce04346d8666480a946fdaa924042e4c509cefcc740425e42df",
+      "event_type": "TIERKREIS_TASK_COMPLETED",
+      "index": 2,
+      "payload": {
+        "artifacts_sha256": "c02ea2d73deca332ca142eea3e6931432153c8f0b7369f132ec8d4d056f8cfe7",
+        "function": "compile_hierarchical_8q_tree",
+        "node_id": "pytket_compile",
+        "wave": 1
+      },
+      "payload_hash": "af86d0548310d938db25eaffcb0c7f96306e266e529f31d6a7a9fdea333499e0",
+      "prev_hash": "1bf2f9f32ab4f7fdd58378744aa4164b43af604328bd2fa975fb8e8a27d559f7",
+      "timestamp": "2026-11-18T19:20:43.593242+00:00"
+    },
+    {
+      "actor_id": "worker:aer_worker",
+      "block_hash": "9285ff1384270ee4fda5c4deaeb1ccccf8c203686e4bb3793970fe207b3857a3",
+      "event_type": "TIERKREIS_TASK_COMPLETED",
+      "index": 3,
+      "payload": {
+        "artifacts_sha256": "314df8a0965e4fd46408f1a828e67330cf80d157f3f62741cfc616b88b0e89cc",
+        "function": "execute_ibm_heron_arm",
+        "node_id": "ibm_arm",
+        "wave": 2
+      },
+      "payload_hash": "198e3ead0a606c525ed6c6bf5c1ed2ce97797ac7bccd1f2350b7b04da5583b8c",
+      "prev_hash": "3a3ae35fbc639ce04346d8666480a946fdaa924042e4c509cefcc740425e42df",
+      "timestamp": "2026-11-18T19:20:43.593279+00:00"
+    },
+    {
+      "actor_id": "worker:guppy_worker",
+      "block_hash": "449a26d0e3d7316a43deb0902aaefda91484b7cfe062f37fa36f657aab234ebd",
+      "event_type": "TIERKREIS_TASK_COMPLETED",
+      "index": 4,
+      "payload": {
+        "artifacts_sha256": "a9015c00cf5a277eb60eff95634a208b5ce4ed5f0cdb7167664ed771be763b67",
+        "function": "execute_quantinuum_selene_arm",
+        "node_id": "quantinuum_arm",
+        "wave": 2
+      },
+      "payload_hash": "15d22e8e2c55bbafdffc53ee2956d145675add0b9a704411af60382931e3eb13",
+      "prev_hash": "9285ff1384270ee4fda5c4deaeb1ccccf8c203686e4bb3793970fe207b3857a3",
+      "timestamp": "2026-11-18T19:20:43.593312+00:00"
+    },
+    {
+      "actor_id": "worker:nexus_worker",
+      "block_hash": "e552a4d9c375d9234a80e1153fdb4d4059cf444fe3094aed0ef1639331215d6c",
+      "event_type": "TIERKREIS_TASK_COMPLETED",
+      "index": 5,
+      "payload": {
+        "artifacts_sha256": "238e4a8b5d0ea2f30e45dee4d308c64ebc8e76c558877ce2fa75a9e7036c9197",
+        "function": "consolidate_nexus_capsule",
+        "node_id": "nexus_consolidate",
+        "wave": 3
+      },
+      "payload_hash": "6d0a2d93b92a5871ab22cfe67fac2154ea95a221a3f02d1d4b8a31a4a56fbc32",
+      "prev_hash": "449a26d0e3d7316a43deb0902aaefda91484b7cfe062f37fa36f657aab234ebd",
+      "timestamp": "2026-11-18T19:20:43.593358+00:00"
+    },
+    {
+      "actor_id": "tierkreis.runtime",
+      "block_hash": "32616ed0c9243278efb9c6260ef9fd7410f412c6babfa05b29d7da8c943b3cdd",
+      "event_type": "TIERKREIS_WORKFLOW_COMPLETED",
+      "index": 6,
+      "payload": {
+        "execution_id": "sprint10-release-run-001",
+        "outputs_sha256": "b735034fea552414c9f1bddebbc46b6e066e92b690bbb375dd8951a24174e5db",
+        "status": "COMPLETED",
+        "workflow_id": "sprint10_auditable_quantum_workflow"
+      },
+      "payload_hash": "2b36a4ed9b220ccb7e8638a58fdb73966d1b6ef74116b1a8f915f89fb4a45f8b",
+      "prev_hash": "e552a4d9c375d9234a80e1153fdb4d4059cf444fe3094aed0ef1639331215d6c",
+      "timestamp": "2026-11-18T19:20:43.593398+00:00"
+    }
+  ],
+  "nonce": "sprint10-release-nonce-20261118",
+  "outputs": {
+    "entropy": {
+      "mermin_m3_certification": {
+        "certified": true,
+        "certified_min_entropy_per_round": 0.498507,
+        "evidence_class": "SIMULATED",
+        "hardware": false,
+        "m3_lower_bound": 3.819023,
+        "m3_raw": 3.86,
+        "m3_std_error": 0.008195,
+        "seed_num_bytes": 64,
+        "seed_sha256": "c4a446c946942c1c1daa679d7c0f49f6b2e62e8491f37b1b27e180d988f813c3",
+        "z_sigma_above_classical": 226.959
+      },
+      "mermin_m3_lower_bound": 3.819023,
+      "mermin_seed_sha256": "c4a446c946942c1c1daa679d7c0f49f6b2e62e8491f37b1b27e180d988f813c3",
+      "metrics": {
+        "tkr_quantinuum_worker_fidelity_sensor.worker_fidelity": 0.965,
+        "worker_fidelity": 0.965
+      },
+      "nexus_workflow_packaged": true,
+      "quantum_origin_bundle": {
+        "job_id": null,
+        "provider": "Quantinuum Quantum Origin",
+        "raw_counts": {
+          "XXX": {
+            "000": 1006,
+            "001": 18,
+            "010": 18,
+            "011": 1006,
+            "100": 18,
+            "101": 1006,
+            "110": 1006,
+            "111": 18
+          },
+          "XYY": {
+            "000": 18,
+            "001": 1006,
+            "010": 1006,
+            "011": 18,
+            "100": 1006,
+            "101": 18,
+            "110": 18,
+            "111": 1006
+          },
+          "YXY": {
+            "000": 18,
+            "001": 1006,
+            "010": 1006,
+            "011": 18,
+            "100": 1006,
+            "101": 18,
+            "110": 18,
+            "111": 1006
+          },
+          "YYX": {
+            "000": 18,
+            "001": 1006,
+            "010": 1006,
+            "011": 18,
+            "100": 1006,
+            "101": 18,
+            "110": 18,
+            "111": 1006
+          }
+        },
+        "receipt": {
+          "certified_min_entropy_per_round": 0.497711,
+          "confidence_z": 5.0,
+          "evidence_class": "SIMULATED",
+          "job_id": null,
+          "m3_lower_bound": 3.818309,
+          "m3_raw": 3.859375,
+          "provider": "Quantinuum Quantum Origin",
+          "raw_counts_sha256": "73aad0b85ee253d87e9770c6df57203fc039a33487af5ba8722e789e4e7fa5cc",
+          "receipt_sha256": "0f9e5a3f6f95d6ea07241970903dfa61e81a5c25c38d8ed5ac46076eebd2362b",
+          "schema": "intersect-quantum-origin-receipt/v1",
+          "seed_num_bytes": 64,
+          "seed_sha256": "ff5db6116293f7688e1dad3c8d82f0e19465fb77b653ce40dc37bfed610587c6",
+          "signature_hmac_sha256": "67bc06fa1cf8e5d387ef14811b4577d08aaa6b9c156d9b7ab4fa6a8006b70188"
+        }
+      }
+    },
+    "ibm": {
+      "evidence_class": "SIMULATED",
+      "execution_receipt": {
+        "backend_id": "ibm_fez",
+        "calibration_sha256": "de835c9c5d59898e942077059963ea12c20d7daad0e712897ab6647e1be694bf",
+        "evidence_class": "SIMULATED",
+        "execution_duration_sec": 0.14,
+        "execution_id": "qexec-bec8f72ddb65",
+        "native_gateset": "rz,sx,x,cz,measure,reset",
+        "nonce": "320909ae324643ecb4228d9cc80baebd",
+        "provider": "IBM Quantum",
+        "provider_job_id": null,
+        "queue_duration_sec": 0.05,
+        "receipt_id": "qrec-29c4e97c7230",
+        "result_sha256": "4b71373e8132d7c9d0d6082dd960cc7cd717b42e76b74447400ba2826e4f679e",
+        "shots": 4096,
+        "signature_hmac_sha256": "c2888e72cd473def5308afa6e4a6336a01359b653127198114441e3d26218751",
+        "timestamp": "2026-11-18T19:20:43.592834+00:00"
+      },
+      "hardware": false,
+      "heron_f_joint": 0.633423,
+      "heron_isa_cz_gates": 32,
+      "metrics": {
+        "tkr_aer_worker_fidelity_sensor.worker_fidelity": 0.633423,
+        "worker_fidelity": 0.633423
+      },
+      "runtime": "qiskit_aer_heron_r2_model",
+      "schmidt_number_ge_3": true
+    },
+    "nexus": {
+      "mermin_m3_certification": {
+        "certified": true,
+        "certified_min_entropy_per_round": 0.498507,
+        "evidence_class": "SIMULATED",
+        "hardware": false,
+        "m3_lower_bound": 3.819023,
+        "m3_raw": 3.86,
+        "m3_std_error": 0.008195,
+        "seed_num_bytes": 64,
+        "seed_sha256": "c4a446c946942c1c1daa679d7c0f49f6b2e62e8491f37b1b27e180d988f813c3",
+        "z_sigma_above_classical": 226.959
+      },
+      "mermin_m3_lower_bound": 3.819023,
+      "mermin_seed_sha256": "c4a446c946942c1c1daa679d7c0f49f6b2e62e8491f37b1b27e180d988f813c3",
+      "metrics": {
+        "tkr_nexus_worker_fidelity_sensor.worker_fidelity": 0.965,
+        "worker_fidelity": 0.965
+      },
+      "nexus_workflow_packaged": true,
+      "quantum_origin_bundle": {
+        "job_id": null,
+        "provider": "Quantinuum Quantum Origin",
+        "raw_counts": {
+          "XXX": {
+            "000": 1006,
+            "001": 18,
+            "010": 18,
+            "011": 1006,
+            "100": 18,
+            "101": 1006,
+            "110": 1006,
+            "111": 18
+          },
+          "XYY": {
+            "000": 18,
+            "001": 1006,
+            "010": 1006,
+            "011": 18,
+            "100": 1006,
+            "101": 18,
+            "110": 18,
+            "111": 1006
+          },
+          "YXY": {
+            "000": 18,
+            "001": 1006,
+            "010": 1006,
+            "011": 18,
+            "100": 1006,
+            "101": 18,
+            "110": 18,
+            "111": 1006
+          },
+          "YYX": {
+            "000": 18,
+            "001": 1006,
+            "010": 1006,
+            "011": 18,
+            "100": 1006,
+            "101": 18,
+            "110": 18,
+            "111": 1006
+          }
+        },
+        "receipt": {
+          "certified_min_entropy_per_round": 0.497711,
+          "confidence_z": 5.0,
+          "evidence_class": "SIMULATED",
+          "job_id": null,
+          "m3_lower_bound": 3.818309,
+          "m3_raw": 3.859375,
+          "provider": "Quantinuum Quantum Origin",
+          "raw_counts_sha256": "73aad0b85ee253d87e9770c6df57203fc039a33487af5ba8722e789e4e7fa5cc",
+          "receipt_sha256": "0f9e5a3f6f95d6ea07241970903dfa61e81a5c25c38d8ed5ac46076eebd2362b",
+          "schema": "intersect-quantum-origin-receipt/v1",
+          "seed_num_bytes": 64,
+          "seed_sha256": "ff5db6116293f7688e1dad3c8d82f0e19465fb77b653ce40dc37bfed610587c6",
+          "signature_hmac_sha256": "67bc06fa1cf8e5d387ef14811b4577d08aaa6b9c156d9b7ab4fa6a8006b70188"
+        }
+      }
+    },
+    "quantinuum": {
+      "evidence_class": "SIMULATED",
+      "execution_receipt": {
+        "backend_id": "quantinuum_helios_selene",
+        "calibration_sha256": "30bcc6febbc599c0c92dd52ae9d8d130458cfeea2ce88e5f8b68b96cb4a0489a",
+        "evidence_class": "SIMULATED",
+        "execution_duration_sec": 0.18,
+        "execution_id": "qexec-d9cbe4ba2d9a",
+        "native_gateset": "RZ,PhasedX,ZZPhase,ZZMax,Measure,Reset",
+        "nonce": "6c48719823444b3f8e815f1935ece808",
+        "provider": "Quantinuum",
+        "provider_job_id": null,
+        "queue_duration_sec": 0.02,
+        "receipt_id": "qrec-51b187a540bb",
+        "result_sha256": "856683d35687d82d76c39e87737da0a6bd59a0579082a5f30c9fc0386c285496",
+        "shots": 4096,
+        "signature_hmac_sha256": "4601028a82f30302cc1a52ed7b5100ee56835a16f4e529b66639cf66fcf041cd",
+        "timestamp": "2026-11-18T19:20:43.592928+00:00"
+      },
+      "hardware": false,
+      "metrics": {
+        "tkr_guppy_worker_fidelity_sensor.worker_fidelity": 0.984318,
+        "worker_fidelity": 0.984318
+      },
+      "runtime": "guppy_selene_emulator",
+      "schmidt_number_ge_3": true,
+      "selene_f_joint": 0.984318,
+      "vollbrecht_werner_ef_gt_1ebit": true
+    },
+    "routing": {
+      "heavy_hex_2q_gates": 32,
+      "hugr_compiled": true,
+      "metrics": {
+        "tkr_pytket_worker_fidelity_sensor.worker_fidelity": 1.0,
+        "worker_fidelity": 1.0
+      },
+      "qccd_2q_gates": 20,
+      "swap_gate_reduction_pct": 37.5
+    }
+  },
+  "schema": "intersect-workflow-capsule/v1",
+  "signature_hmac_sha256": "a9ad82175f0ed4193b4247c1f824e83aa2a9f8094b44108181ad46a86d8e71f1",
+  "tierkreis_graph": {
+    "name": "sprint10_auditable_quantum_workflow",
+    "outputs": {
+      "entropy": {
+        "node_id": "mermin_entropy",
+        "port_name": "output",
+        "type_name": "dict"
+      },
+      "ibm": {
+        "node_id": "ibm_arm",
+        "port_name": "output",
+        "type_name": "dict"
+      },
+      "nexus": {
+        "node_id": "nexus_consolidate",
+        "port_name": "output",
+        "type_name": "dict"
+      },
+      "quantinuum": {
+        "node_id": "quantinuum_arm",
+        "port_name": "output",
+        "type_name": "dict"
+      },
+      "routing": {
+        "node_id": "pytket_compile",
+        "port_name": "output",
+        "type_name": "dict"
+      }
+    },
+    "schema": "tierkreis-graph/v1",
+    "tasks": {
+      "ibm_arm": {
+        "function_name": "execute_ibm_heron_arm",
+        "inputs": {
+          "entropy_ref": {
+            "__tkr_ref__": {
+              "node_id": "mermin_entropy",
+              "port_name": "output",
+              "type_name": "dict"
+            }
+          },
+          "heron_f_joint": 0.633423,
+          "routing_ref": {
+            "__tkr_ref__": {
+              "node_id": "pytket_compile",
+              "port_name": "output",
+              "type_name": "dict"
+            }
+          },
+          "shots": 4096
+        },
+        "metadata": {},
+        "node_id": "ibm_arm",
+        "worker": "aer_worker"
+      },
+      "mermin_entropy": {
+        "function_name": "certify_mermin_m3_seed",
+        "inputs": {
+          "ghz_visibility": 0.965,
+          "seed_bytes": 64,
+          "shots_per_setting": {
+            "__tkr_ref__": {
+              "node_id": "__inputs__",
+              "port_name": "shots_per_setting",
+              "type_name": "int"
+            }
+          }
+        },
+        "metadata": {},
+        "node_id": "mermin_entropy",
+        "worker": "quantinuum_worker"
+      },
+      "nexus_consolidate": {
+        "function_name": "consolidate_nexus_capsule",
+        "inputs": {
+          "ghz_visibility": 0.965,
+          "ibm": {
+            "__tkr_ref__": {
+              "node_id": "ibm_arm",
+              "port_name": "output",
+              "type_name": "dict"
+            }
+          },
+          "quantinuum": {
+            "__tkr_ref__": {
+              "node_id": "quantinuum_arm",
+              "port_name": "output",
+              "type_name": "dict"
+            }
+          },
+          "seed_bytes": 64,
+          "shots_per_setting": 4096
+        },
+        "metadata": {},
+        "node_id": "nexus_consolidate",
+        "worker": "nexus_worker"
+      },
+      "pytket_compile": {
+        "function_name": "compile_hierarchical_8q_tree",
+        "inputs": {
+          "logical_2q_gates": {
+            "__tkr_ref__": {
+              "node_id": "__inputs__",
+              "port_name": "logical_2q_gates",
+              "type_name": "int"
+            }
+          }
+        },
+        "metadata": {},
+        "node_id": "pytket_compile",
+        "worker": "pytket_worker"
+      },
+      "quantinuum_arm": {
+        "function_name": "execute_quantinuum_selene_arm",
+        "inputs": {
+          "entropy_ref": {
+            "__tkr_ref__": {
+              "node_id": "mermin_entropy",
+              "port_name": "output",
+              "type_name": "dict"
+            }
+          },
+          "physical_2q_error": 0.00079,
+          "qccd_2q_gates": 20,
+          "routing_ref": {
+            "__tkr_ref__": {
+              "node_id": "pytket_compile",
+              "port_name": "output",
+              "type_name": "dict"
+            }
+          },
+          "shots": 4096
+        },
+        "metadata": {},
+        "node_id": "quantinuum_arm",
+        "worker": "guppy_worker"
+      }
+    }
+  },
+  "tierkreis_graph_sha256": "41ee97639cfbbf07bea87f3533d25d9a1fd74076cd2b2782e81a0e7f5f78a8d3",
+  "workflow_definition": {
+    "dependencies": [
+      {
+        "downstream_id": "nexus_consolidate",
+        "on_dependency_failure_actions": [],
+        "required_artifacts": [],
+        "upstream_id": "ibm_arm"
+      },
+      {
+        "downstream_id": "ibm_arm",
+        "on_dependency_failure_actions": [],
+        "required_artifacts": [],
+        "upstream_id": "mermin_entropy"
+      },
+      {
+        "downstream_id": "quantinuum_arm",
+        "on_dependency_failure_actions": [],
+        "required_artifacts": [],
+        "upstream_id": "mermin_entropy"
+      },
+      {
+        "downstream_id": "ibm_arm",
+        "on_dependency_failure_actions": [],
+        "required_artifacts": [],
+        "upstream_id": "pytket_compile"
+      },
+      {
+        "downstream_id": "quantinuum_arm",
+        "on_dependency_failure_actions": [],
+        "required_artifacts": [],
+        "upstream_id": "pytket_compile"
+      },
+      {
+        "downstream_id": "nexus_consolidate",
+        "on_dependency_failure_actions": [],
+        "required_artifacts": [],
+        "upstream_id": "quantinuum_arm"
+      }
+    ],
+    "experiments": {
+      "ibm_arm": {
+        "actions": [
+          {
+            "action_id": "act_ibm_arm",
+            "description": "",
+            "name": "Run execute_ibm_heron_arm on aer_worker",
+            "operation": "execute_ibm_heron_arm",
+            "parameters": {
+              "heron_f_joint": 0.633423,
+              "shots": 4096
+            },
+            "phase": "DURING_EXPERIMENT",
+            "requires_human_confirmation": false,
+            "target_id": "tkr_aer_worker",
+            "target_type": "INSTRUMENT"
+          }
+        ],
+        "control_strategy": "EXPERIMENT_CONTROL",
+        "experiment_id": "ibm_arm",
+        "metadata": {},
+        "name": "Tierkreis[aer_worker]::execute_ibm_heron_arm",
+        "parameters": {
+          "heron_f_joint": 0.633423,
+          "shots": 4096
+        }
+      },
+      "mermin_entropy": {
+        "actions": [
+          {
+            "action_id": "act_mermin_entropy",
+            "description": "",
+            "name": "Run certify_mermin_m3_seed on quantinuum_worker",
+            "operation": "certify_mermin_m3_seed",
+            "parameters": {
+              "ghz_visibility": 0.965,
+              "seed_bytes": 64,
+              "shots_per_setting": 4096
+            },
+            "phase": "DURING_EXPERIMENT",
+            "requires_human_confirmation": false,
+            "target_id": "tkr_quantinuum_worker",
+            "target_type": "INSTRUMENT"
+          }
+        ],
+        "control_strategy": "EXPERIMENT_CONTROL",
+        "experiment_id": "mermin_entropy",
+        "metadata": {},
+        "name": "Tierkreis[quantinuum_worker]::certify_mermin_m3_seed",
+        "parameters": {
+          "ghz_visibility": 0.965,
+          "seed_bytes": 64,
+          "shots_per_setting": 4096
+        }
+      },
+      "nexus_consolidate": {
+        "actions": [
+          {
+            "action_id": "act_nexus_consolidate",
+            "description": "",
+            "name": "Run consolidate_nexus_capsule on nexus_worker",
+            "operation": "consolidate_nexus_capsule",
+            "parameters": {
+              "ghz_visibility": 0.965,
+              "seed_bytes": 64,
+              "shots_per_setting": 4096
+            },
+            "phase": "DURING_EXPERIMENT",
+            "requires_human_confirmation": false,
+            "target_id": "tkr_nexus_worker",
+            "target_type": "INSTRUMENT"
+          }
+        ],
+        "control_strategy": "EXPERIMENT_CONTROL",
+        "experiment_id": "nexus_consolidate",
+        "metadata": {},
+        "name": "Tierkreis[nexus_worker]::consolidate_nexus_capsule",
+        "parameters": {
+          "ghz_visibility": 0.965,
+          "seed_bytes": 64,
+          "shots_per_setting": 4096
+        }
+      },
+      "pytket_compile": {
+        "actions": [
+          {
+            "action_id": "act_pytket_compile",
+            "description": "",
+            "name": "Run compile_hierarchical_8q_tree on pytket_worker",
+            "operation": "compile_hierarchical_8q_tree",
+            "parameters": {
+              "logical_2q_gates": 20
+            },
+            "phase": "DURING_EXPERIMENT",
+            "requires_human_confirmation": false,
+            "target_id": "tkr_pytket_worker",
+            "target_type": "INSTRUMENT"
+          }
+        ],
+        "control_strategy": "EXPERIMENT_CONTROL",
+        "experiment_id": "pytket_compile",
+        "metadata": {},
+        "name": "Tierkreis[pytket_worker]::compile_hierarchical_8q_tree",
+        "parameters": {
+          "logical_2q_gates": 20
+        }
+      },
+      "quantinuum_arm": {
+        "actions": [
+          {
+            "action_id": "act_quantinuum_arm",
+            "description": "",
+            "name": "Run execute_quantinuum_selene_arm on guppy_worker",
+            "operation": "execute_quantinuum_selene_arm",
+            "parameters": {
+              "physical_2q_error": 0.00079,
+              "qccd_2q_gates": 20,
+              "shots": 4096
+            },
+            "phase": "DURING_EXPERIMENT",
+            "requires_human_confirmation": false,
+            "target_id": "tkr_guppy_worker",
+            "target_type": "INSTRUMENT"
+          }
+        ],
+        "control_strategy": "EXPERIMENT_CONTROL",
+        "experiment_id": "quantinuum_arm",
+        "metadata": {},
+        "name": "Tierkreis[guppy_worker]::execute_quantinuum_selene_arm",
+        "parameters": {
+          "physical_2q_error": 0.00079,
+          "qccd_2q_gates": 20,
+          "shots": 4096
+        }
+      }
+    },
+    "name": "Tierkreis Hybrid Workflow (sprint10_auditable_quantum_workflow)",
+    "post_workflow_actions": [],
+    "pre_workflow_actions": [],
+    "workflow_id": "sprint10_auditable_quantum_workflow"
+  }
+}

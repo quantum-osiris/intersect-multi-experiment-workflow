@@ -1,22 +1,29 @@
-"""Zero-Trust Security, RBAC Authorization & Tamper-Evident Cryptographic Ledger (Sprint 4).
+"""Zero-Trust Security, RBAC Authorization, Tamper-Evident Ledger & Capsule Hardening (Sprints 4 & 10).
 
 Implements:
 - Role, Permission, Principal & RBACAuthorizer: Role-Based Access Control for
   principal investigators, safety officers, operators, federated services, and auditors.
 - MessageSigner: HMAC-SHA256 signing and verification for IntersectMessage envelopes.
 - TamperEvidentAuditChain: SHA-256 hash-chained provenance & execution ledger with
-  cryptographic integrity verification (verify_integrity).
+  cryptographic integrity verification (`verify_integrity`).
+- Sprint 10 Objective H Security Hardening:
+  * `verify_receipt_signature()`: Cryptographic HMAC-SHA256 receipt verification.
+  * `verify_artifact_hash()`: Constant-time SHA-256 artifact payload verification.
+  * `verify_capsule_integrity()`: Multi-layer tamper detection across Tierkreis graphs,
+    Nexus audit chains, artifact manifests/blobs, Mermin-M3 entropy receipts,
+    hardware execution receipts, and capsule signatures.
+  * `ReplayProtectionLedger`: Anti-replay enforcement over (`nonce`, `execution_id`, `capsule_id`).
 """
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import json
 from dataclasses import dataclass, field
-from datetime import datetime
 from enum import Enum
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple, Union
 
 from .microservices import IntersectMessage
 from .models import utc_now
@@ -246,6 +253,264 @@ class AuditLedgerBlock:
             "timestamp": self.timestamp,
         }
 
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "AuditLedgerBlock":
+        return cls(
+            index=int(data["index"]),
+            event_type=str(data["event_type"]),
+            actor_id=str(data["actor_id"]),
+            payload=dict(data["payload"]),
+            prev_hash=str(data["prev_hash"]),
+            payload_hash=str(data["payload_hash"]),
+            block_hash=str(data["block_hash"]),
+            timestamp=str(data["timestamp"]),
+        )
+
+
+class ReplayProtectionLedger:
+    """Anti-replay registry tracking seen (`nonce`, `execution_id`, `capsule_id`) identifiers."""
+
+    def __init__(self) -> None:
+        self.seen_nonces: Set[str] = set()
+        self.seen_execution_ids: Set[str] = set()
+        self.seen_capsule_ids: Set[str] = set()
+
+    def verify_and_record(
+        self,
+        *,
+        nonce: str,
+        execution_id: str,
+        capsule_id: Optional[str] = None,
+    ) -> Tuple[bool, Optional[str]]:
+        """Check that identifiers are fresh and non-empty; record them atomically on success."""
+        if not nonce or not str(nonce).strip():
+            return False, "Missing or empty replay-protection nonce"
+        if not execution_id or not str(execution_id).strip():
+            return False, "Missing or empty execution_id"
+        if capsule_id is not None and not str(capsule_id).strip():
+            return False, "Empty capsule_id is not permitted"
+
+        if nonce in self.seen_nonces:
+            return False, f"Replay detected: duplicate nonce '{nonce}'"
+        if execution_id in self.seen_execution_ids:
+            return False, f"Replay detected: duplicate execution_id '{execution_id}'"
+        if capsule_id is not None and capsule_id in self.seen_capsule_ids:
+            return False, f"Replay detected: duplicate capsule_id '{capsule_id}'"
+
+        self.seen_nonces.add(nonce)
+        self.seen_execution_ids.add(execution_id)
+        if capsule_id is not None:
+            self.seen_capsule_ids.add(capsule_id)
+        return True, None
+
+
+def verify_receipt_signature(
+    receipt: Any,
+    secret_key: str = "intersect-sos-default-hmac-key",
+) -> Tuple[bool, Optional[str]]:
+    """Fail-closed HMAC-SHA256 signature verification for hardware & entropy receipts."""
+    from .quantum_hardware_contracts import QuantumExecutionReceipt, canonical_json_dumps
+
+    if isinstance(receipt, QuantumExecutionReceipt):
+        provided_sig = receipt.signature_hmac_sha256
+        signable = receipt.signable_body()
+    elif isinstance(receipt, dict):
+        # Support Quantum Origin envelope {"receipt": {...}} or direct receipt dict
+        inner = receipt["receipt"] if ("receipt" in receipt and isinstance(receipt["receipt"], dict)) else receipt
+        provided_sig = inner.get("signature_hmac_sha256")
+        if "backend_id" in inner and "calibration_sha256" in inner:
+            try:
+                parsed = QuantumExecutionReceipt.from_dict(inner)
+            except Exception as exc:
+                return False, f"Malformed QuantumExecutionReceipt: {exc}"
+            signable = parsed.signable_body()
+        else:
+            signable = {
+                k: v
+                for k, v in inner.items()
+                if k not in ("receipt_sha256", "signature_hmac_sha256")
+            }
+    else:
+        return False, f"Unsupported receipt object type '{type(receipt).__name__}'"
+
+    if not provided_sig or not isinstance(provided_sig, str):
+        return False, "Receipt missing 'signature_hmac_sha256'"
+
+    expected_sig = hmac.new(
+        secret_key.encode("utf-8"),
+        canonical_json_dumps(signable).encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+
+    if not hmac.compare_digest(provided_sig, expected_sig):
+        return False, "Receipt signature mismatch (HMAC-SHA256 verification failed)"
+    return True, None
+
+
+def verify_artifact_hash(
+    artifact: Any,
+    content: Union[bytes, str, Dict[str, Any], List[Any]],
+) -> Tuple[bool, Optional[str]]:
+    """Verify artifact content bytes against an ArtifactDescriptor or descriptor dict."""
+    from .artifact_registry import ArtifactDescriptor, compute_artifact_sha256
+
+    if isinstance(artifact, ArtifactDescriptor):
+        expected_sha = artifact.sha256
+        art_id = artifact.artifact_id
+        versions = artifact.versions
+    elif isinstance(artifact, dict):
+        expected_sha = str(artifact.get("sha256", ""))
+        art_id = str(artifact.get("artifact_id", "<unknown>"))
+        versions = artifact.get("versions") or []
+    else:
+        return False, f"Unsupported artifact descriptor type '{type(artifact).__name__}'"
+
+    if len(expected_sha) != 64:
+        return False, f"Artifact '{art_id}' has invalid 64-hex sha256 '{expected_sha}'"
+
+    actual_sha = compute_artifact_sha256(content)
+    if not hmac.compare_digest(expected_sha, actual_sha):
+        return (
+            False,
+            f"Artifact '{art_id}' hash mismatch (expected {expected_sha}, got {actual_sha})",
+        )
+
+    if versions:
+        last_v = versions[-1]
+        last_v_sha = last_v.sha256 if hasattr(last_v, "sha256") else str(last_v.get("sha256", ""))
+        if not hmac.compare_digest(expected_sha, last_v_sha):
+            return (
+                False,
+                f"Artifact '{art_id}' descriptor sha256 disagrees with latest version sha256",
+            )
+
+    return True, None
+
+
+def verify_capsule_integrity(
+    capsule: Any,
+    *,
+    secret_key: Optional[str] = "intersect-sos-default-hmac-key",
+    replay_ledger: Optional[ReplayProtectionLedger] = None,
+) -> Tuple[bool, Optional[str]]:
+    """Multi-layer fail-closed integrity and tamper detector for WorkflowCapsule."""
+    from .artifact_registry import ArtifactManifest
+    from .quantum_hardware_contracts import canonical_json_dumps
+    from .quantum_origin_ingestion import QuantumOriginEvidenceIngestor
+    from .tierkreis_nexus_bridge import TierkreisGraph
+    from .workflow_capsule import WorkflowCapsule
+
+    if isinstance(capsule, dict):
+        try:
+            cap = WorkflowCapsule.from_dict(capsule)
+        except Exception as exc:
+            return False, f"Invalid WorkflowCapsule structure: {exc}"
+    elif isinstance(capsule, WorkflowCapsule):
+        cap = capsule
+    else:
+        return False, f"Unsupported capsule type '{type(capsule).__name__}'"
+
+    # 1. Nonce / execution_id / capsule_id presence & optional anti-replay check
+    if not cap.capsule_id.strip() or not cap.execution_id.strip() or not cap.nonce.strip():
+        return False, "Capsule missing required capsule_id, execution_id, or nonce"
+    if replay_ledger is not None:
+        fresh, replay_err = replay_ledger.verify_and_record(
+            nonce=cap.nonce,
+            execution_id=cap.execution_id,
+            capsule_id=cap.capsule_id,
+        )
+        if not fresh:
+            return False, replay_err
+
+    # 2. TierkreisGraph canonical SHA-256 verification
+    try:
+        graph = TierkreisGraph.from_dict(cap.tierkreis_graph)
+    except Exception as exc:
+        return False, f"Corrupted TierkreisGraph inside capsule: {exc}"
+    actual_graph_sha = graph.sha256()
+    if not hmac.compare_digest(actual_graph_sha, cap.tierkreis_graph_sha256):
+        return (
+            False,
+            f"TierkreisGraph SHA-256 tampered (expected {cap.tierkreis_graph_sha256}, got {actual_graph_sha})",
+        )
+
+    # 3. Nexus TamperEvidentAuditChain verification
+    if not cap.nexus_audit_chain:
+        return False, "Capsule missing Nexus audit chain blocks"
+    try:
+        chain = TamperEvidentAuditChain.from_dicts(cap.nexus_audit_chain)
+    except Exception as exc:
+        return False, f"Malformed Nexus audit chain: {exc}"
+    chain_ok, chain_err = chain.verify_integrity()
+    if not chain_ok:
+        return False, f"Nexus audit chain tampered: {chain_err}"
+    first_graph_sha = chain.blocks[0].payload.get("graph_sha256")
+    if first_graph_sha and not hmac.compare_digest(str(first_graph_sha), actual_graph_sha):
+        return False, "Audit chain genesis graph_sha256 disagrees with TierkreisGraph"
+
+    # 4. ArtifactManifest & embedded blob SHA-256 verification
+    try:
+        manifest = ArtifactManifest.from_dict(cap.artifact_manifest)
+    except Exception as exc:
+        return False, f"Malformed ArtifactManifest in capsule: {exc}"
+    recomputed_manifest_sha = manifest.compute_manifest_sha256()
+    if not hmac.compare_digest(recomputed_manifest_sha, manifest.manifest_sha256):
+        return (
+            False,
+            f"ArtifactManifest SHA-256 tampered (expected {manifest.manifest_sha256}, got {recomputed_manifest_sha})",
+        )
+    for aid, desc in manifest.artifacts.items():
+        if aid not in cap.artifact_blobs:
+            return False, f"Capsule missing embedded blob for manifest artifact '{aid}'"
+        try:
+            raw_blob = base64.b64decode(cap.artifact_blobs[aid], validate=True)
+        except Exception as exc:
+            return False, f"Invalid base64 artifact blob for '{aid}': {exc}"
+        art_ok, art_err = verify_artifact_hash(desc, raw_blob)
+        if not art_ok:
+            return False, art_err
+
+    # 5. Hardware execution receipts verification
+    for idx, hw_rec in enumerate(cap.hardware_receipts):
+        if secret_key is not None:
+            sig_ok, sig_err = verify_receipt_signature(hw_rec, secret_key=secret_key)
+            if not sig_ok:
+                return False, f"Hardware receipt #{idx} failed verification: {sig_err}"
+
+    # 6. Quantum Origin Mermin-M3 entropy receipts verification
+    ingestor = QuantumOriginEvidenceIngestor()
+    for idx, qo_bundle in enumerate(cap.entropy_receipts):
+        try:
+            ingestor.ingest(qo_bundle, signing_key=secret_key)
+        except Exception as exc:
+            return False, f"Quantum Origin entropy bundle #{idx} failed verification: {exc}"
+
+    # 7. Top-level capsule_sha256 & HMAC signature verification
+    recomputed_cap_sha = cap.compute_capsule_sha256()
+    if not hmac.compare_digest(recomputed_cap_sha, cap.capsule_sha256):
+        return (
+            False,
+            f"Capsule top-level SHA-256 tampered (expected {cap.capsule_sha256}, got {recomputed_cap_sha})",
+        )
+
+    if secret_key is not None:
+        if not cap.signature_hmac_sha256:
+            return False, "Capsule missing required signature_hmac_sha256"
+        expected_cap_sig = hmac.new(
+            secret_key.encode("utf-8"),
+            canonical_json_dumps(
+                {
+                    "capsule_body": cap.signable_body(),
+                    "capsule_sha256": recomputed_cap_sha,
+                }
+            ).encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()
+        if not hmac.compare_digest(cap.signature_hmac_sha256, expected_cap_sig):
+            return False, "Capsule HMAC-SHA256 signature verification failed"
+
+    return True, None
+
 
 class TamperEvidentAuditChain:
     """Cryptographic SHA-256 hash-chained audit ledger for scientific provenance integrity."""
@@ -304,9 +569,23 @@ class TamperEvidentAuditChain:
         self.blocks.append(block)
         return block
 
-    def verify_integrity(self) -> tuple[bool, Optional[str]]:
+    def to_dicts(self) -> List[Dict[str, Any]]:
+        return [b.to_dict() for b in self.blocks]
+
+    @classmethod
+    def from_dicts(cls, blocks_data: Sequence[Dict[str, Any]]) -> "TamperEvidentAuditChain":
+        chain = cls()
+        chain.blocks = [AuditLedgerBlock.from_dict(b) for b in blocks_data]
+        return chain
+
+    def verify_integrity(self) -> Tuple[bool, Optional[str]]:
         """Verify all payload hashes, block hashes, and prev_hash links across the chain."""
         for idx, block in enumerate(self.blocks):
+            if block.index != idx:
+                return (
+                    False,
+                    f"Block sequence index mismatch at position {idx} (got {block.index}).",
+                )
             expected_prev = (
                 self.blocks[idx - 1].block_hash if idx > 0 else self.GENESIS_HASH
             )
@@ -335,3 +614,28 @@ class TamperEvidentAuditChain:
                     f"Block {idx} block_hash mismatch (expected {recomputed_block_hash}, got {block.block_hash}).",
                 )
         return (True, None)
+
+    @staticmethod
+    def verify_receipt_signature(
+        receipt: Any,
+        secret_key: str = "intersect-sos-default-hmac-key",
+    ) -> Tuple[bool, Optional[str]]:
+        return verify_receipt_signature(receipt, secret_key=secret_key)
+
+    @staticmethod
+    def verify_artifact_hash(
+        artifact: Any,
+        content: Union[bytes, str, Dict[str, Any], List[Any]],
+    ) -> Tuple[bool, Optional[str]]:
+        return verify_artifact_hash(artifact, content)
+
+    @staticmethod
+    def verify_capsule_integrity(
+        capsule: Any,
+        *,
+        secret_key: Optional[str] = "intersect-sos-default-hmac-key",
+        replay_ledger: Optional[ReplayProtectionLedger] = None,
+    ) -> Tuple[bool, Optional[str]]:
+        return verify_capsule_integrity(
+            capsule, secret_key=secret_key, replay_ledger=replay_ledger
+        )

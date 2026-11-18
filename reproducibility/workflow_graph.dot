@@ -1,0 +1,14 @@
+digraph sprint10_auditable_quantum_workflow {
+  rankdir=TB;
+  ibm_arm [label="aer_worker:execute_ibm_heron_arm", shape=box];
+  mermin_entropy [label="quantinuum_worker:certify_mermin_m3_seed", shape=box];
+  nexus_consolidate [label="nexus_worker:consolidate_nexus_capsule", shape=box];
+  pytket_compile [label="pytket_worker:compile_hierarchical_8q_tree", shape=box];
+  quantinuum_arm [label="guppy_worker:execute_quantinuum_selene_arm", shape=box];
+  ibm_arm -> nexus_consolidate;
+  mermin_entropy -> ibm_arm;
+  mermin_entropy -> quantinuum_arm;
+  pytket_compile -> ibm_arm;
+  pytket_compile -> quantinuum_arm;
+  quantinuum_arm -> nexus_consolidate;
+}
