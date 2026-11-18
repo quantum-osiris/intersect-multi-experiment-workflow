@@ -185,6 +185,14 @@ from .time_travel import (
     ExecutionTimeTravelDebugger,
     WorkflowVersionRepository,
 )
+from .tierkreis_nexus_bridge import (
+    MerminM3QuantumOriginEngine,
+    TKRRef,
+    TierkreisGraph,
+    TierkreisRuntimeAdapter,
+    TierkreisTaskNode,
+    TierkreisWorkerKind,
+)
 from .workflow import DAGValidationError, MultiExperimentWorkflowController, WorkflowDAG
 
 __all__ = [
@@ -303,6 +311,12 @@ __all__ = [
     "TamperEvidentAuditChain",
     "TargetComponentType",
     "TelemetryPoint",
+    "TierkreisGraph",
+    "TierkreisRuntimeAdapter",
+    "TierkreisTaskNode",
+    "TierkreisWorkerKind",
+    "TKRRef",
+    "MerminM3QuantumOriginEngine",
     "TraceSpan",
     "WorkflowBlueprintSerializer",
     "WorkflowCheckpointStore",
