@@ -163,6 +163,7 @@ from .comparator import (
     ExperimentComparator,
     MetricOptimizationDirection,
 )
+from .provenance_gate import ProvenanceReleaseGate
 from .quantum_hardware_contracts import (
     HardwareExecutionContract,
     HardwareExecutionReceipt,
@@ -332,6 +333,7 @@ __all__ = [
     "ProtocolBridgedHardwareRegistry",
     "ProtocolWireFrame",
     "ProvenanceGraphBuilder",
+    "ProvenanceReleaseGate",
     "QuantumExecutionReceipt",
     "QuantumHardwareTarget",
     "QuantumOriginEvidenceIngestor",

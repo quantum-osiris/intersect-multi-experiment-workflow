@@ -267,6 +267,14 @@ class ExperimentComparator:
                 resolved_a.name: weighted_a,
                 resolved_b.name: weighted_b,
             },
+            "nclm_telemetry": {
+                "wasserstein_w2_fidelity_gap": round(
+                    abs(resolved_a.fidelity - resolved_b.fidelity), 6
+                ),
+                "entropy_rate_delta_bits": round(
+                    resolved_a.entropy_rate - resolved_b.entropy_rate, 6
+                ),
+            },
             "winner": overall_winner,
         }
         evidence_body["comparison_sha256"] = canonical_sha256_hex(evidence_body)

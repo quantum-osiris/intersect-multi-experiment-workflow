@@ -30,7 +30,11 @@
       "swap_overhead_pct": 37.5,
       "two_qubit_gate_count": 32
     },
-    "comparison_sha256": "fa8e06647b39924b66cdd5025e169c4caf1c61cacc6e574b460f82451c5499b2",
+    "comparison_sha256": "b94ed1b8273958d24680742df47767640a780ba7f462dc19d087f618b0b54cc8",
+    "nclm_telemetry": {
+      "entropy_rate_delta_bits": 0.186007,
+      "wasserstein_w2_fidelity_gap": 0.350895
+    },
     "weighted_scores": {
       "IBM": 0.592349,
       "Quantinuum": 0.912372
