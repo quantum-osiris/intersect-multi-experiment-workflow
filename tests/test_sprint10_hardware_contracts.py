@@ -193,12 +193,13 @@ class TestSprint10HardwareContracts(unittest.TestCase):
             execution_timestamp="2026-11-18T14:00:00+00:00",
             result_sha256="a" * 64,
         )
-        self.assertTrue(receipt_a.verify_integrity())
+        # Unsigned receipts: hash-only self-consistency, no authenticity claim.
+        self.assertTrue(receipt_a.verify_integrity(require_signature=False))
         self.assertEqual(receipt_a.sha256(), receipt_b.sha256())
 
         # Tampering shots invalidates receipt_sha256 integrity
         receipt_a.shots = 8192
-        self.assertFalse(receipt_a.verify_integrity())
+        self.assertFalse(receipt_a.verify_integrity(require_signature=False))
 
     def test_hardware_contract_conversion_and_receipt_validation_edges(self) -> None:
         contract = HardwareExecutionContract.quantinuum_target()

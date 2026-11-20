@@ -43,6 +43,7 @@ from .quantum_hardware_contracts import (
     canonical_sha256_hex,
 )
 from .quantum_origin_ingestion import QuantumOriginEvidenceIngestor
+from .signing_key import resolve_signing_key
 from .security import TamperEvidentAuditChain
 from .workflow import MultiExperimentWorkflowController
 
@@ -328,10 +329,10 @@ class TierkreisRuntimeAdapter:
     def __init__(
         self,
         registry: Optional[HardwareRegistry] = None,
-        signing_key: str = "intersect-sos-default-hmac-key",
+        signing_key: Optional[str] = None,
     ) -> None:
         self.registry = registry or HardwareRegistry()
-        self.signing_key = signing_key
+        self.signing_key = resolve_signing_key(signing_key)
         self.quantinuum_contract = HardwareExecutionContract.quantinuum_target()
         self.ibm_contract = HardwareExecutionContract.ibm_target()
         self._register_tierkreis_workers()

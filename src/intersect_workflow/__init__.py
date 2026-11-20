@@ -233,6 +233,13 @@ from .visualization import AuditChainRenderer, WorkflowGraphRenderer
 from .workflow import DAGValidationError, MultiExperimentWorkflowController, WorkflowDAG
 from .workflow_capsule import WorkflowCapsule
 
+from .signing_key import (
+    SIGNING_KEY_ENV_VAR,
+    SigningKeyNotConfiguredError,
+    resolve_signing_key,
+    signing_key_is_configured,
+)
+
 __all__ = [
     "Actuator",
     "ActionExecutionRecord",
@@ -394,6 +401,10 @@ __all__ = [
     "verify_artifact_hash",
     "verify_capsule_integrity",
     "verify_receipt_signature",
+    "SIGNING_KEY_ENV_VAR",
+    "SigningKeyNotConfiguredError",
+    "resolve_signing_key",
+    "signing_key_is_configured",
     "verify_security_object",
     "verify_signature",
 ]

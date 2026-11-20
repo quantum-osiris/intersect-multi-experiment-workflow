@@ -24,6 +24,7 @@ from .comparator import ExperimentArm, ExperimentComparator
 from .quantum_hardware_contracts import QuantumHardwareTarget, canonical_sha256_hex
 from .quantum_origin_ingestion import QuantumOriginEvidenceIngestor
 from .security import ReplayProtectionLedger, verify_capsule_integrity
+from .signing_key import resolve_signing_key
 from .tierkreis_nexus_bridge import (
     TierkreisGraph,
     TierkreisRuntimeAdapter,
@@ -36,8 +37,10 @@ from .workflow_capsule import WorkflowCapsule
 class ProvenanceReleaseGate:
     """Runs the composite TM-01..TM-09 provenance & reproducibility gate."""
 
-    def __init__(self, signing_key: str = "intersect-sos-default-hmac-key") -> None:
-        self.signing_key = signing_key
+    def __init__(self, signing_key: Optional[str] = None) -> None:
+        # Resolved eagerly so a missing key fails when the gate is constructed,
+        # not part-way through a long gate run.
+        self.signing_key = resolve_signing_key(signing_key)
 
     def build_gate_graph(self) -> TierkreisGraph:
         g = TierkreisGraph(name="tm09_composite_provenance_gate")

@@ -26,12 +26,14 @@ from dataclasses import dataclass
 from typing import Any, Dict, Mapping, Optional
 
 from .quantum_hardware_contracts import canonical_json_dumps, canonical_sha256_hex
+from .signing_key import resolve_signing_key
 
 MERMIN_REQUIRED_BASES = ("XXX", "XYY", "YXY", "YYX")
 VALID_3BIT_OUTCOMES = frozenset(f"{i:03b}" for i in range(8))
 CLASSICAL_MERMIN_BOUND = 2.0
 QUANTUM_MERMIN_MAX = 4.0
-DEFAULT_QUANTUM_ORIGIN_SIGNING_KEY = "intersect-sos-default-hmac-key"
+# Resolved from INTERSECT_SIGNING_KEY; there is deliberately no in-tree default.
+# See intersect_workflow.signing_key for why.
 
 
 class QuantumOriginValidationError(ValueError):
@@ -241,7 +243,7 @@ class QuantumOriginEvidenceIngestor:
         job_id: Optional[str] = None,
         seed_bytes_length: int = 64,
         confidence_z: float = 5.0,
-        signing_key: Optional[str] = DEFAULT_QUANTUM_ORIGIN_SIGNING_KEY,
+        signing_key: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Construct a canonical, SHA-256 & HMAC anchored Quantum Origin evidence bundle."""
         if evidence_class == "SIMULATED" and job_id is not None:
@@ -434,7 +436,7 @@ class QuantumOriginEvidenceIngestor:
             raise QuantumOriginValidationError("Missing required 'signature' in Quantum Origin bundle")
 
         if signing_key is not None or provided_sig is not None:
-            eff_key = signing_key or DEFAULT_QUANTUM_ORIGIN_SIGNING_KEY
+            eff_key = resolve_signing_key(signing_key)
             if not provided_sig or not isinstance(provided_sig, str):
                 raise QuantumOriginValidationError("Missing Quantum Origin HMAC signature")
             expected_sig = hmac.new(

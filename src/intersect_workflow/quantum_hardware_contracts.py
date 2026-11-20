@@ -23,6 +23,7 @@ from typing import Any, Dict, List, Optional, Sequence, Union
 
 from .contracts import ContractViolationError
 from .models import utc_now
+from .signing_key import resolve_signing_key
 
 
 def canonical_json_dumps(obj: Any) -> str:
@@ -251,19 +252,28 @@ class QuantumExecutionReceipt:
         """Compute deterministic SHA-256 hex digest of equivalent receipt fields (AC-A3)."""
         return canonical_sha256_hex(self.deterministic_core())
 
-    def sign(self, secret_key: str = "intersect-sos-default-hmac-key") -> "QuantumExecutionReceipt":
+    def sign(self, secret_key: Optional[str] = None) -> "QuantumExecutionReceipt":
         self.receipt_sha256 = self.sha256()
         payload = canonical_json_dumps(self.signable_body()).encode("utf-8")
         self.signature_hmac_sha256 = hmac.new(
-            secret_key.encode("utf-8"), payload, hashlib.sha256
+            resolve_signing_key(secret_key).encode("utf-8"), payload, hashlib.sha256
         ).hexdigest()
         return self
 
     def verify_integrity(
         self,
         secret_key: Optional[str] = None,
+        *,
+        require_signature: bool = True,
     ) -> bool:
-        """Fail-closed integrity verification of fields, hash, and optional signature (AC-A2)."""
+        """Fail-closed verification of fields, receipt hash and HMAC signature (AC-A2).
+
+        Pass ``require_signature=False`` for a hash-only self-consistency check that
+        needs no key; it does NOT establish authenticity, so leave the default in place
+        whenever the result decides whether to trust a receipt's provenance. The
+        signature used to be skipped silently whenever no key was supplied, so a caller
+        who merely forgot to pass one still got ``True``.
+        """
         try:
             if not self.execution_id or not self.backend_id or not self.provider:
                 return False
@@ -284,11 +294,11 @@ class QuantumExecutionReceipt:
             if self.receipt_sha256 and not hmac.compare_digest(recomputed, self.receipt_sha256):
                 return False
 
-            if secret_key is not None:
+            if require_signature:
                 if not self.signature_hmac_sha256:
                     return False
                 expected_sig = hmac.new(
-                    secret_key.encode("utf-8"),
+                    resolve_signing_key(secret_key).encode("utf-8"),
                     canonical_json_dumps(self.signable_body()).encode("utf-8"),
                     hashlib.sha256,
                 ).hexdigest()
@@ -447,7 +457,7 @@ class HardwareExecutionContract:
         execution_id: Optional[str] = None,
         execution_timestamp: Optional[str] = None,
         nonce: Optional[str] = None,
-        signing_key: Optional[str] = "intersect-sos-default-hmac-key",
+        signing_key: Optional[str] = None,
     ) -> QuantumExecutionReceipt:
         """Validate contract and emit a signed, SHA-256 anchored HardwareExecutionReceipt."""
         eff_evidence = evidence_class or self.evidence_class
@@ -476,8 +486,7 @@ class HardwareExecutionContract:
             evidence_class=eff_evidence,
             provider_job_id=provider_job_id,
         )
-        if signing_key:
-            receipt.sign(signing_key)
+        receipt.sign(resolve_signing_key(signing_key))
         return receipt
 
     def to_dict(self) -> Dict[str, Any]:

@@ -30,6 +30,7 @@ from typing import Any, Dict, List, Optional, Union
 
 from .artifact_registry import ArtifactManifest, WorkflowArtifactRegistry
 from .models import utc_now
+from .signing_key import resolve_signing_key
 from .persistence import WorkflowBlueprintSerializer
 from .quantum_hardware_contracts import canonical_json_dumps, canonical_sha256_hex
 from .tierkreis_nexus_bridge import TierkreisGraph, TierkreisRuntimeAdapter
@@ -112,7 +113,7 @@ class WorkflowCapsule:
     def compute_capsule_sha256(self) -> str:
         return canonical_sha256_hex(self.signable_body())
 
-    def sign(self, secret_key: str = "intersect-sos-default-hmac-key") -> "WorkflowCapsule":
+    def sign(self, secret_key: Optional[str] = None) -> "WorkflowCapsule":
         self.capsule_sha256 = self.compute_capsule_sha256()
         material = canonical_json_dumps(
             {
@@ -121,14 +122,14 @@ class WorkflowCapsule:
             }
         ).encode("utf-8")
         self.signature_hmac_sha256 = hmac.new(
-            secret_key.encode("utf-8"), material, hashlib.sha256
+            resolve_signing_key(secret_key).encode("utf-8"), material, hashlib.sha256
         ).hexdigest()
         return self
 
     def verify(
         self,
         *,
-        secret_key: Optional[str] = "intersect-sos-default-hmac-key",
+        secret_key: Optional[str] = None,
         replay_ledger: Any = None,
     ) -> bool:
         """Fail-closed boolean verification of capsule integrity and signatures (AC-D2, AC-D3)."""
@@ -137,9 +138,8 @@ class WorkflowCapsule:
         try:
             from .security import verify_capsule_integrity
 
-            eff_key = secret_key if (secret_key is not None and self.signature_hmac_sha256 is not None) else secret_key
             ok, _ = verify_capsule_integrity(
-                self, secret_key=eff_key, replay_ledger=replay_ledger
+                self, secret_key=secret_key, replay_ledger=replay_ledger
             )
             return bool(ok)
         except Exception:
@@ -250,10 +250,10 @@ class WorkflowCapsule:
         capsule_id: Optional[str] = None,
         nonce: Optional[str] = None,
         created_at: Optional[str] = None,
-        signing_key: Optional[str] = "intersect-sos-default-hmac-key",
+        signing_key: Optional[str] = None,
     ) -> "WorkflowCapsule":
         """Assemble a complete signed WorkflowCapsule from a TierkreisRuntimeAdapter run."""
-        adapter = TierkreisRuntimeAdapter(signing_key=signing_key or "intersect-sos-default-hmac-key")
+        adapter = TierkreisRuntimeAdapter(signing_key=resolve_signing_key(signing_key))
         plan = adapter.compile_to_intersect_plan(graph, inputs=inputs)
         wf_def = json.loads(WorkflowBlueprintSerializer.to_json(plan))
 
@@ -277,8 +277,7 @@ class WorkflowCapsule:
             artifact_manifest=manifest.to_dict(),
             artifact_blobs=registry.export_encoded_blobs(),
         )
-        if signing_key:
-            capsule.sign(signing_key)
+        capsule.sign(resolve_signing_key(signing_key))
         return capsule
 
     # -------------------------------------------------------------------------
