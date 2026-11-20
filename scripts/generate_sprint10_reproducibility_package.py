@@ -161,15 +161,23 @@ def main() -> None:
     )
     comp_report = comparator.compare(arm_a="Quantinuum", arm_b="IBM")
     (out_dir / "comparator_report.json").write_text(
-        json.dumps(comp_report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        json.dumps(comp_report, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
 
     # Export visualizations
     wf_renderer = WorkflowGraphRenderer(graph)
     audit_renderer = AuditChainRenderer(run_res["audit_chain"])
-    (out_dir / "workflow_graph.mmd").write_text(wf_renderer.to_mermaid() + "\n", encoding="utf-8")
-    (out_dir / "workflow_graph.dot").write_text(wf_renderer.to_graphviz() + "\n", encoding="utf-8")
-    (out_dir / "audit_chain.mmd").write_text(audit_renderer.to_mermaid() + "\n", encoding="utf-8")
+    (out_dir / "workflow_graph.mmd").write_text(
+        wf_renderer.to_mermaid() + "\n", encoding="utf-8", newline="\n"
+    )
+    (out_dir / "workflow_graph.dot").write_text(
+        wf_renderer.to_graphviz() + "\n", encoding="utf-8", newline="\n"
+    )
+    (out_dir / "audit_chain.mmd").write_text(
+        audit_renderer.to_mermaid() + "\n", encoding="utf-8", newline="\n"
+    )
 
     # Verify archive integrity, security checks, and deterministic replay
     reloaded = WorkflowCapsule.from_tar_gz(targz_path)

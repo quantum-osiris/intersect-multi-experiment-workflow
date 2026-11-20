@@ -290,7 +290,10 @@ class WorkflowCapsule:
         if path is not None:
             p = Path(path)
             p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(raw, encoding="utf-8")
+            # newline="\n" so an exported capsule is byte-identical across platforms:
+            # write_text() otherwise translates "\n" to os.linesep and the capsule's
+            # recorded SHA-256 stops matching on a CRLF host.
+            p.write_text(raw, encoding="utf-8", newline="\n")
         return raw
 
     @classmethod
@@ -348,7 +351,7 @@ class WorkflowCapsule:
         if path is not None:
             p = Path(path)
             p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(ndjson_str, encoding="utf-8")
+            p.write_text(ndjson_str, encoding="utf-8", newline="\n")
         return ndjson_str
 
     @classmethod
