@@ -16,8 +16,10 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = [
+    # The async tests use unittest.IsolatedAsyncioTestCase, which runs them natively,
+    # so no asyncio plugin is required. pythonpath in [tool.pytest.ini_options] needs
+    # pytest >= 7.0.
     "pytest>=7.4.0",
-    "pytest-asyncio>=0.21.0",
 ]
 
 [project.scripts]

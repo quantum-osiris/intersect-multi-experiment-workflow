@@ -89,6 +89,45 @@ Production reference implementation of the **ORNL INTERSECT (Interconnected Scie
 
 ---
 
+## Signing Key Configuration
+
+All HMAC signing and verification requires a key supplied either per call or through
+the `INTERSECT_SIGNING_KEY` environment variable. There is deliberately **no built-in
+default**. Every entry point previously defaulted to a literal key that shipped in this
+source tree, which meant anyone able to read the repository could re-sign a tampered
+receipt or capsule and have it verify — a valid signature proved nothing. A missing key
+now raises `SigningKeyNotConfiguredError` instead of silently substituting a constant.
+
+```bash
+export INTERSECT_SIGNING_KEY='<operator-held key>'     # bash
+```
+
+```powershell
+$env:INTERSECT_SIGNING_KEY = '<operator-held key>'     # PowerShell
+```
+
+### Verifying the committed reproducibility package
+
+The artifacts under `reproducibility/` were signed before this change, using the former
+built-in key. To verify them as published, set that value explicitly:
+
+```bash
+INTERSECT_SIGNING_KEY='intersect-sos-default-hmac-key' \
+  python -c "import json; from intersect_workflow.workflow_capsule import WorkflowCapsule; \
+  from intersect_workflow.security import verify_capsule_integrity; \
+  print(verify_capsule_integrity(WorkflowCapsule.from_dict(json.load(open('reproducibility/capsule.json')))))"
+```
+
+Note what that signature does and does not establish. An HMAC is symmetric, so a
+signature over a *publicly distributed* artifact, made with a key that is also public,
+demonstrates only that the bytes have not been corrupted — it cannot demonstrate who
+produced them, because any reader can recompute it. For the committed package the
+meaningful integrity evidence is the SHA-256 chain (`capsule_sha256`, the Tierkreis
+graph digest, the artifact manifest and the audit chain), which is what
+`verify_capsule_integrity` checks alongside the signature. Treat `INTERSECT_SIGNING_KEY`
+as a real secret only for capsules you generate and do not publish; publishing the key
+alongside the capsule reduces the signature to a checksum.
+
 ## Quick Start
 
 ### Run the Complete Test Suite (Sprints 1–6)

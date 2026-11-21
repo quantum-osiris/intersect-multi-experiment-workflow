@@ -27,6 +27,7 @@ from typing import Any, Dict, List, Optional, Sequence, Set, Tuple, Union
 
 from .microservices import IntersectMessage
 from .models import utc_now
+from .signing_key import resolve_signing_key
 
 
 class Role(str, Enum):
@@ -186,8 +187,8 @@ class RBACAuthorizer:
 class MessageSigner:
     """HMAC-SHA256 cryptographic signer and verifier for IntersectMessage envelopes."""
 
-    def __init__(self, secret_key: str = "intersect-sos-default-hmac-key") -> None:
-        self._key = secret_key.encode("utf-8")
+    def __init__(self, secret_key: Optional[str] = None) -> None:
+        self._key = resolve_signing_key(secret_key).encode("utf-8")
 
     def compute_signature(self, message: IntersectMessage) -> str:
         canonical = json.dumps(
@@ -346,9 +347,10 @@ class ReplayProtectionLedger:
 
 def verify_receipt_signature(
     receipt: Any,
-    secret_key: str = "intersect-sos-default-hmac-key",
+    secret_key: Optional[str] = None,
 ) -> Tuple[bool, Optional[str]]:
     """Fail-closed HMAC-SHA256 signature verification for hardware & entropy receipts."""
+    key = resolve_signing_key(secret_key)
     from .quantum_hardware_contracts import QuantumExecutionReceipt, canonical_json_dumps
 
     if isinstance(receipt, QuantumExecutionReceipt):
@@ -377,7 +379,7 @@ def verify_receipt_signature(
         return False, "Receipt missing 'signature_hmac_sha256'"
 
     expected_sig = hmac.new(
-        secret_key.encode("utf-8"),
+        key.encode("utf-8"),
         canonical_json_dumps(signable).encode("utf-8"),
         hashlib.sha256,
     ).hexdigest()
@@ -389,7 +391,7 @@ def verify_receipt_signature(
 
 def verify_signature(
     receipt: Any,
-    secret_key: str = "intersect-sos-default-hmac-key",
+    secret_key: Optional[str] = None,
 ) -> bool:
     """Boolean fail-closed receipt signature verifier (AC-H1, AC-H4)."""
     try:
@@ -402,7 +404,7 @@ def verify_signature(
 def verify_security_object(
     target: Any,
     *,
-    secret_key: str = "intersect-sos-default-hmac-key",
+    secret_key: Optional[str] = None,
     replay_ledger: Optional[ReplayProtectionLedger] = None,
 ) -> bool:
     """Universal fail-closed boolean security verifier that never returns True on error (AC-H4)."""
@@ -467,10 +469,16 @@ def verify_artifact_hash(
 def verify_capsule_integrity(
     capsule: Any,
     *,
-    secret_key: Optional[str] = "intersect-sos-default-hmac-key",
+    secret_key: Optional[str] = None,
     replay_ledger: Optional[ReplayProtectionLedger] = None,
 ) -> Tuple[bool, Optional[str]]:
-    """Multi-layer fail-closed integrity and tamper detector for WorkflowCapsule."""
+    """Multi-layer fail-closed integrity and tamper detector for WorkflowCapsule.
+
+    ``secret_key=None`` resolves the key from the environment and fails closed if none
+    is set. It previously meant "skip signature verification entirely" while still
+    returning ``(True, None)``, which contradicted this module's fail-closed contract.
+    """
+    key = resolve_signing_key(secret_key)
     from .artifact_registry import ArtifactManifest
     from .quantum_hardware_contracts import canonical_json_dumps
     from .quantum_origin_ingestion import QuantumOriginEvidenceIngestor
@@ -549,16 +557,15 @@ def verify_capsule_integrity(
 
     # 5. Hardware execution receipts verification
     for idx, hw_rec in enumerate(cap.hardware_receipts):
-        if secret_key is not None:
-            sig_ok, sig_err = verify_receipt_signature(hw_rec, secret_key=secret_key)
-            if not sig_ok:
-                return False, f"Hardware receipt #{idx} failed verification: {sig_err}"
+        sig_ok, sig_err = verify_receipt_signature(hw_rec, secret_key=key)
+        if not sig_ok:
+            return False, f"Hardware receipt #{idx} failed verification: {sig_err}"
 
     # 6. Quantum Origin Mermin-M3 entropy receipts verification
     ingestor = QuantumOriginEvidenceIngestor()
     for idx, qo_bundle in enumerate(cap.entropy_receipts):
         try:
-            ingestor.ingest(qo_bundle, signing_key=secret_key)
+            ingestor.ingest(qo_bundle, signing_key=key)
         except Exception as exc:
             return False, f"Quantum Origin entropy bundle #{idx} failed verification: {exc}"
 
@@ -570,21 +577,20 @@ def verify_capsule_integrity(
             f"Capsule top-level SHA-256 tampered (expected {cap.capsule_sha256}, got {recomputed_cap_sha})",
         )
 
-    if secret_key is not None:
-        if not cap.signature_hmac_sha256:
-            return False, "Capsule missing required signature_hmac_sha256"
-        expected_cap_sig = hmac.new(
-            secret_key.encode("utf-8"),
-            canonical_json_dumps(
-                {
-                    "capsule_body": cap.signable_body(),
-                    "capsule_sha256": recomputed_cap_sha,
-                }
-            ).encode("utf-8"),
-            hashlib.sha256,
-        ).hexdigest()
-        if not hmac.compare_digest(cap.signature_hmac_sha256, expected_cap_sig):
-            return False, "Capsule HMAC-SHA256 signature verification failed"
+    if not cap.signature_hmac_sha256:
+        return False, "Capsule missing required signature_hmac_sha256"
+    expected_cap_sig = hmac.new(
+        key.encode("utf-8"),
+        canonical_json_dumps(
+            {
+                "capsule_body": cap.signable_body(),
+                "capsule_sha256": recomputed_cap_sha,
+            }
+        ).encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    if not hmac.compare_digest(cap.signature_hmac_sha256, expected_cap_sig):
+        return False, "Capsule HMAC-SHA256 signature verification failed"
 
     return True, None
 
@@ -695,7 +701,7 @@ class TamperEvidentAuditChain:
     @staticmethod
     def verify_receipt_signature(
         receipt: Any,
-        secret_key: str = "intersect-sos-default-hmac-key",
+        secret_key: Optional[str] = None,
     ) -> Tuple[bool, Optional[str]]:
         return verify_receipt_signature(receipt, secret_key=secret_key)
 
@@ -710,7 +716,7 @@ class TamperEvidentAuditChain:
     def verify_capsule_integrity(
         capsule: Any,
         *,
-        secret_key: Optional[str] = "intersect-sos-default-hmac-key",
+        secret_key: Optional[str] = None,
         replay_ledger: Optional[ReplayProtectionLedger] = None,
     ) -> Tuple[bool, Optional[str]]:
         return verify_capsule_integrity(
