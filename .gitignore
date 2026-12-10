@@ -4,3 +4,9 @@ __pycache__/
 .pytest_cache/
 build/
 dist/
+
+.env
+apikey.json
+
+.env
+apikey.json
