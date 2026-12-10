@@ -21,6 +21,10 @@ dev = [
     # pytest >= 7.0.
     "pytest>=7.4.0",
 ]
+provenance = [
+    "rfc8785>=0.1.4",
+    "cryptography>=47.0.0",
+]
 
 [project.scripts]
 intersect-acl-demo = "intersect_workflow.cli:main"

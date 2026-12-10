@@ -16,24 +16,60 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import math
 import uuid
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Dict, List, Optional, Sequence, Union
+
+try:
+    import rfc8785 as _rfc8785
+except ImportError:  # pragma: no cover - pure-Python RFC 8785 fallback
+    _rfc8785 = None
 
 from .contracts import ContractViolationError
 from .models import utc_now
 from .signing_key import resolve_signing_key
 
 
+def _utf16_sort_key(text: str) -> bytes:
+    return text.encode("utf-16-be")
+
+
+def _jcs_fallback_dumps(obj: Any) -> str:
+    if obj is None:
+        return "null"
+    if isinstance(obj, bool):
+        return "true" if obj else "false"
+    if isinstance(obj, int):
+        return str(obj)
+    if isinstance(obj, float):
+        if not math.isfinite(obj):
+            raise ValueError("Non-finite float not permitted in RFC 8785 JCS")
+        if obj == 0.0:
+            return "0"
+        if obj.is_integer() and abs(obj) < (1 << 53):
+            return str(int(obj))
+        return json.dumps(obj, allow_nan=False)
+    if isinstance(obj, str):
+        return json.dumps(obj, ensure_ascii=False)
+    if isinstance(obj, (list, tuple)):
+        return "[" + ",".join(_jcs_fallback_dumps(v) for v in obj) + "]"
+    if isinstance(obj, dict):
+        items = []
+        for k in sorted(obj.keys(), key=_utf16_sort_key):
+            if not isinstance(k, str):
+                raise TypeError(f"RFC 8785 object keys must be str, got {type(k).__name__}")
+            items.append(json.dumps(k, ensure_ascii=False) + ":" + _jcs_fallback_dumps(obj[k]))
+        return "{" + ",".join(items) + "}"
+    raise TypeError(f"Unsupported type for RFC 8785 JCS serialization: {type(obj).__name__}")
+
+
 def canonical_json_dumps(obj: Any) -> str:
-    """Serialize data deterministically (sorted keys, compact separators, no NaN/Inf)."""
-    return json.dumps(
-        obj,
-        sort_keys=True,
-        separators=(",", ":"),
-        allow_nan=False,
-    )
+    """Serialize data deterministically via RFC 8785 JSON Canonicalization Scheme (JCS)."""
+    if _rfc8785 is not None:
+        return _rfc8785.dumps(obj).decode("utf-8")
+    return _jcs_fallback_dumps(obj)
 
 
 def canonical_sha256_hex(obj: Any) -> str:
